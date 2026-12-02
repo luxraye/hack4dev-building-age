@@ -234,6 +234,10 @@ Informal visual audit (one analyst, Google satellite and Street View, no ground 
 - `ABSTRACT.md` (143 words, limit 150), `JUSTIFICATION.md` (297 words, limit 300), `slides/Hack4Dev_Madrid_BuildingAge.pptx` (14 slides, with speaker notes) and its build script.
 - The trained Madrid model (`madrid_lgbm.joblib`) is on the hub and not in git; `stage1_madrid.py` rebuilds it deterministically.
 
+### 4.5b New York stress test (`results/NYC_*.json`, `X/nyc_*.py`)
+
+We built a third city ourselves: 122 summer Landsat scenes (1984-2024, Planetary Computer) plus official NYC building footprints (366k with construction year), giving 136k 30 m squares in Brooklyn, Queens and lower Manhattan, 67% pre-1945. The frozen Madrid model and the same few-shot protocol (10 trials per n) were applied unchanged. Macro F1: baseline 0.283 vs ours 0.349 at n=25; at n=200 0.300 vs 0.426 (random) / 0.472 (representative); averages 0.283 vs 0.363 / 0.391; zero-shot 0.138. A supervised NYC model with all labels (3-fold spatial-block CV) reaches 0.569, so 200 labels per class recover about 83% of it. The gap to the baseline grows with n, as in Amsterdam; absolute scores are lower because NYC is harder. Caveats: Roy 2016 sensor harmonisation may differ from the organisers' processing; NYC construction years are often rounded or imputed; footprints are current only (demolished buildings missing). Figure: `X/nyc_f1_vs_log2n.png`; slide 10.
+
 ### 4.6 Remaining
 
 Rehearsal (about 11 min, 4 presenters); answers to the mentor questions in 3.3 (who selects the labelled squares, the budget definition, how our code will be scored); optional test on New York; open checks listed in `submission/slides/NOTES.md`.

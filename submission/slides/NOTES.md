@@ -1,6 +1,6 @@
 # Slide notes: final numbers and remaining checks
 
-Deck: `Hack4Dev_Madrid_BuildingAge.pptx` (14 slides, speaker notes on all). Rebuild with `node build/build.js` (run from `submission/slides`). The F1 vs log2(n) figure is `assets/f1_vs_log2n_final.png` (baseline, final with random support, final with representative selection; mean +/- std, Okabe-Ito colours). It is regenerated from `results/R_test_baseline.json`, `FINAL_random_test.json`, `FINAL_repr_test.json`.
+Deck: `Hack4Dev_Madrid_BuildingAge.pptx` (15 slides, speaker notes on all). Rebuild with `node build/build.js` (run from `submission/slides`). The F1 vs log2(n) figure is `assets/f1_vs_log2n_final.png` (baseline, final with random support, final with representative selection; mean +/- std, Okabe-Ito colours). It is regenerated from `results/R_test_baseline.json`, `FINAL_random_test.json`, `FINAL_repr_test.json`.
 
 ## Sources of the numbers (all '*' markers removed)
 | Slide | Item | Source |
@@ -20,6 +20,7 @@ Deck: `Hack4Dev_Madrid_BuildingAge.pptx` (14 slides, speaker notes on all). Rebu
 5. **Representative selection** uses 4n labels with unbalanced classes; check with the mentors that the organisers allow us to choose the labelled squares. If not, present only the random-support row.
 6. Slide 11: audit screenshots show the Google Maps interface; keep the "Imagery: Google" credit. The audit is informal (one analyst).
 7. Add team member names on slide 14 if wanted.
-8. Rehearse: about 45 s per slide, about 11 min total. Presenters: 1 = slides 1-4, 2 = 5-8, 3 = 9-11, 4 = 12-14.
+8. Rehearse: about 45 s per slide, about 11 min total. Presenters: 1 = slides 1-4, 2 = 5-8, 3 = 9-12 (slide 10, the New York stress test, is presented by presenter 3 right after label selection; about 45 s), 4 = 13-15.
 9. Prepare mentor answers (see REPORT.md section 3.3) and an optional New York test (slide 13 promises it as a next step only).
 10. Export a PDF copy (`build/Hack4Dev_Madrid_BuildingAge.pdf`, LibreOffice render) as a backup; fonts are Cambria and Calibri.
+11. New slide 10 "Stress test: a third city (New York)": presented by presenter 3 (after label selection). Figure `assets/nyc_f1_vs_log2n.png` (from `X/nyc_plot.py`, `results/NYC_*.json`). Caveats are in the speaker notes. Slide numbers after 9 shift by one (older notes above use the 14-slide numbering).

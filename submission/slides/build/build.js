@@ -283,6 +283,26 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
   });
 }
 
+// ---------- 9b New York stress test ----------
+{
+  const s = content("Stress test: a third city (New York)",
+    "A third city, to check we did not just fit Madrid and Amsterdam. Neither we nor the organisers trained on New York. We built it ourselves from raw Landsat, 122 summer scenes from 1984 to 2024 from the Planetary Computer, and the official NYC building footprints, 366 thousand with a construction year. That gives 136 thousand 30 metre squares in Brooklyn, Queens and lower Manhattan, 67 percent of them built before 1945. We froze the Madrid model and ran exactly the same few-shot protocol, ten trials per label budget. Zero-shot, the frozen Madrid model scores only 0.138. With labels, ours reaches 0.349 at 25 per class against 0.283 for the baseline; at 200 per class 0.426 with random labels and 0.472 with representative selection against 0.300. On average 0.363 and 0.391 against 0.283. The gap to the baseline grows with n, as in Amsterdam. Absolute scores are lower because New York is harder: a model trained on all New York labels with spatial-block cross-validation only reaches 0.569, our ceiling line. With 200 labels per class we get about 83 percent of that, 0.472 over 0.569. Caveats: our Landsat processing follows Roy 2016 sensor harmonisation and may differ from the organisers' processing; New York construction years are often rounded or imputed; and the footprints are current, so demolished buildings are missing.");
+  s.addImage({ path: A + "nyc_f1_vs_log2n.png", x: 0.6, y: 1.5, w: 7.7, h: 4.95, objectName: "nyc-plot", altText: "Macro F1 versus labelled New York squares per class: baseline, ours with random labels, ours with representative labels, zero-shot and all-labels ceiling of 0.569" });
+  txt(s, "Built by us: 122 Landsat summers (1984-2024) + 366k official footprints = 136k squares in Brooklyn, Queens and lower Manhattan; 67% pre-1945. Frozen Madrid model, same protocol.",
+    { x: 0.6, y: 6.5, w: 7.7, h: 0.45, fontSize: 12, color: C.text2 });
+  const facts = [
+    ["0.349 vs 0.283", "at 25 per class; at 200: 0.426 random / 0.472 representative vs 0.300"],
+    ["~83% of ceiling", "200 labels per class reach 0.472 of 0.569 (all NYC labels)"],
+    ["Gap grows with n", "lower scores: NYC is harder. Zero-shot is only 0.138"],
+  ];
+  facts.forEach((f, i) => {
+    const y = 1.5 + i * 1.7;
+    card(s, 8.7, y, 4.0, 1.5, "nyc" + i);
+    txt(s, f[0], { x: 8.95, y: y + 0.15, w: 3.6, h: 0.6, fontSize: 28, bold: true, color: C.accent1, fontFace: "Cambria" });
+    txt(s, f[1], { x: 8.95, y: y + 0.8, w: 3.6, h: 0.65, fontSize: 14, color: C.text2 });
+  });
+}
+
 // ---------- 10 error analysis ----------
 {
   const s = content("Error analysis: mistakes land in the neighbouring era",
