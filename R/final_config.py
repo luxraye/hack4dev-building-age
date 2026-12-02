@@ -19,9 +19,10 @@ import pipeline as PL
 from R_lib import lr_fit, selftrain_lgbm_logp, softmax, CL, NJ
 
 # ---------------------------------------------------------------- frozen decisions (filled from R_dev_decisions.json)
-GROUPS = ('A', 'B')          # feature groups
+GROUPS = ('A', 'C')          # feature groups: AC passed the kill rule vs A (+0.0057, 8/10); adding B on top (ABC) gave only +0.0022 -> killed
 C, N_LR, BLEND = 0.2, 44, 0.5
-SELFTRAIN = {5: True, 25: True, 50: True, 100: True, 200: True}   # n-rule (n = labels per class)
+SELFTRAIN = {5: True, 25: True, 50: True, 100: True, 200: True}   # n-rule: self-training kept at every n (removing it lost 0.010-0.020 at each n, 0/10 wins)
+# killed on dev: support-CV per-class log-prob biases, EM prior correction (full / half), ordinal cumulative LRs (alone / blended)
 
 
 def selftrain_for(n):
