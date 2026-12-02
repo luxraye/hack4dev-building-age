@@ -1,26 +1,25 @@
-# Slide notes: numbers to refresh and presenter split
+# Slide notes: final numbers and remaining checks
 
-Deck: `Hack4Dev_Madrid_BuildingAge.pptx` (14 slides, speaker notes on all). Rebuild with `node build/build.js` after editing numbers in `build/build.js`.
+Deck: `Hack4Dev_Madrid_BuildingAge.pptx` (14 slides, speaker notes on all). Rebuild with `node build/build.js` (run from `submission/slides`). The F1 vs log2(n) figure is `assets/f1_vs_log2n_final.png` (baseline, final with random support, final with representative selection; mean +/- std, Okabe-Ito colours). It is regenerated from `results/R_test_baseline.json`, `FINAL_random_test.json`, `FINAL_repr_test.json`.
 
-## Numbers marked '*' (may change after the final run)
-| Slide | Item | Current value | Source |
-|---|---|---|---|
-| 7 | Peak-rule footnote | about +0.022 at n=200 | P_final_test.json (re-confirmation pending) |
-| 8 | Peak-rule card | +0.022* | same |
-| 9 | Smart selection: +0.017, +0.015 avg, 2x steadier (0.007 vs 0.017), 121 vs 234 labels, bar values 0.652 / 0.635 / 0.521 | S_repr_a, S_rand_bal_a, S_uncdiv_a, S_repr_b, S_rand_unif_b (pipeline group A, not the frozen A+C model) |
-| 10 | Confusion matrices (Amsterdam n=25) and "~58% Presto gain" | E/e2_results.json, E/figs/a_confusion.png (earlier A+B+C run) |
+## Sources of the numbers (all '*' markers removed)
+| Slide | Item | Source |
+|---|---|---|
+| 1 | Abstract (143 words): 0.677 vs 0.593, +0.084, +0.054 at n=25 | FINAL_random_test, R_test_baseline |
+| 6 | Peak rule +0.0155, CI [+0.012, +0.018], 10/10 wins | FINAL_peak_dev (dev half, A+C) |
+| 7 | Results table (mean and std) | FINAL_random_test, FINAL_repr_test, R_test_baseline, R_madrid_cv |
+| 8 | Figure and fact cards | same |
+| 9 | Random vs representative selection, 4n budget | FINAL_random_test vs FINAL_repr_test |
+| 10 | Confusion matrices, "~58% Presto gain" | earlier A+B+C run (`E/`), labelled as such on the slide |
 
-## Consistency issues to resolve
-- The peak-rule file (P_final_test.json) uses groups ABC (includes blip features), while the frozen model is A+C. Its n=5/25 values (0.580/0.659) differ from R_test_final (0.574/0.652). Do not mix them in one table. Slides cite only the +0.022 gain.
-- E/figs/f_f1_vs_samples.png was produced from the older ABC run (0.580, 0.659, 0.685, 0.706, 0.717; baseline 0.546, 0.600...). It does not match the frozen table. Slide 8 uses a regenerated plot (`assets/f1_vs_samples_frozen.png`) from R_test_final.json and R_test_baseline.json. If the final model changes, regenerate it.
-- Slide 7 Ams-avg column shows the mean only; no std of the average is stored. Paired CI for the average is shown instead.
-- Slide 6 evidence numbers are dev-half paired averages from R_dev_decisions.json (fixed). "0.49" for year regression comes from the progress report.
-- Slide 10: "82% of Madrid errors within 10 years of a boundary" while 75% of Madrid squares lie within 10 years, stated on the slide for honesty.
-- Audit photos (slide 11) contain the Google Maps interface; credit "Imagery: Google" is on the slide. The tank-farm screenshot shows personal Maps history and was deliberately not used.
-- Team member names are not in the deck; add them on slide 14 if wanted.
-
-## Suggested presenters (4), about 45 s per slide, about 11 min total
-1. Presenter 1: slides 1-4 (title/abstract, problem, data, approach)
-2. Presenter 2: slides 5-8 (validation, decisions, results table, F1 plot)
-3. Presenter 3: slides 9-11 (label selection, error analysis, Street View audit)
-4. Presenter 4: slides 12-14 (physics, limitations and next steps, thanks)
+## Remaining checks for the team
+1. **Paired gain over baseline for the final model is not computed.** R_test_baseline has no per-trial scores, so slide 7 shows differences of means (no CI, no win counts); only the Madrid gain is paired (+0.049, 10/10 folds). `results/R_test_paired.json` and the README sentence "9/10 at n=5, 10/10 elsewhere" refer to the earlier model without the peak rule. Either re-run the paired comparison or keep the wording as is. Do not say "10/10 wins" for the final model.
+2. **Slide 10** still uses the earlier A+B+C confusion figure (Madrid 0.645). Regenerate with the final A+C model if time allows; the caption says so.
+3. **Slide 6** self-training evidence (-0.004 to -0.014) comes from R_dev_decisions; `submission/README.md` says removal cost 0.010-0.020. Check which is right for A+C and make them agree.
+4. **Inductive fallback:** 0.650 at n=25 (test) is quoted on slides 6 and 13; README quotes "about 0.02 lower on dev average". Confirm both come from the same configuration.
+5. **Representative selection** uses 4n labels with unbalanced classes; check with the mentors that the organisers allow us to choose the labelled squares. If not, present only the random-support row.
+6. Slide 11: audit screenshots show the Google Maps interface; keep the "Imagery: Google" credit. The audit is informal (one analyst).
+7. Add team member names on slide 14 if wanted.
+8. Rehearse: about 45 s per slide, about 11 min total. Presenters: 1 = slides 1-4, 2 = 5-8, 3 = 9-11, 4 = 12-14.
+9. Prepare mentor answers (see REPORT.md section 3.3) and an optional New York test (slide 13 promises it as a next step only).
+10. Export a PDF copy (`build/Hack4Dev_Madrid_BuildingAge.pdf`, LibreOffice render) as a backup; fonts are Cambria and Calibri.

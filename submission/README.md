@@ -103,7 +103,7 @@ Features are cached in `H4D_CACHE`. Peak RAM is under 10 GB.
 | Ours, representative labels (4n, k-means) | 0.642 ± 0.014 | 0.596 ± 0.036 | 0.652 ± 0.007 | 0.701 ± 0.010 | 0.734 ± 0.004 | 0.758 ± 0.002 | **0.688** |
 | Organiser-style baseline (same draws) | 0.593 ± 0.012 | 0.545 | 0.598 | 0.602 | 0.609 | 0.609 | 0.593 |
 
-On the same support draws, our method beats the baseline in 9/10 trials at n = 5 and in 10/10 at every other n (see `results/R_test_paired.json`).
+On the same support draws, the frozen model *before* the peak rule was added beats the baseline in 9/10 trials at n = 5 and in 10/10 at every other n (see `results/R_test_paired.json`). The peak rule only changes n ≥ 50, where it improved the dev half in 10/10 paired draws. Self-training: removing it from the final A+C model cost 0.011–0.020 at every n on the dev half (`results/R_dev_decisions.json`, "AC: noST").
 
 - **Full-city run.** `python run_all.py` uses the whole of Amsterdam, as the organisers will. It gives:
 

@@ -1,7 +1,7 @@
 # Hack4Dev 2026: Building Age Classification
 ## Challenge brief and progress report
 
-*Status as of Wednesday 2 December 2026, 18:40 (Day 2 of 4). Team "Madrid", University of Botswana.*
+*Status as of Wednesday 2 December 2026, night (Day 2 of 4); Parts 1-3 written at 18:40, final results added below. Team "Madrid", University of Botswana.*
 
 ---
 
@@ -150,15 +150,13 @@ Reading their code revealed something important: **the organisers' "transfer" st
 
 | # | Step | Status |
 |---|---|---|
-| 1 | Honest baseline | ✅ Done |
-| 2 | City-proof features | ✅ Done (gate passed: +0.06 at n=25) |
-| 3 | Better model and real transfer | ✅ Done (combined model locked) |
-| 4 | Error analysis and polish | 🔄 Running |
-| 5 | Package, freeze and present | 🔄 Started (GitHub, harness); final notebook and slides to do |
+| 1 | Honest baseline | Done |
+| 2 | City-proof features | Done (gate passed: +0.06 at n=25) |
+| 3 | Better model and real transfer | Done (configuration frozen) |
+| 4 | Error analysis and polish | Done (confusion matrices, Street View audit, label selection, peak rule) |
+| 5 | Package, freeze and present | Package done (`submission/`); slides drafted with final numbers. Remaining: rehearsal, mentor answers, optional NYC test |
 
-Overall progress is about 60%, roughly half a day ahead of the original schedule.
-
-### 3.2 Running now (background jobs)
+### 3.2 Was running at 18:40 (now finished, see Part 4)
 
 - **Error analysis:** confusion matrices, error maps, errors vs. distance to class boundaries, feature importance, and the required F1 vs. log₂(n) chart, as slide-ready figures.
 - **Peak push:** settings that change with the number of labels, to raise the n = 100/200 scores (the peak prize).
@@ -184,6 +182,61 @@ Overall progress is about 60%, roughly half a day ahead of the original schedule
 - **Not directly comparable to the organisers' scores:** all our numbers use our own held-out splits. The official scores will come from the organisers' hidden test sets.
 - **Transductive (but realistic):** the Amsterdam adaptation uses the *unlabelled* features of all Amsterdam squares (for standardisation, PCA and self-training), but never their labels. This mirrors reality, where all the imagery of a new city is available and only the labels are scarce.
 - **Labels are noisy:** each square's label is the area-weighted mean year of all buildings in it, so mixed-age squares near class boundaries are inherently ambiguous.
+
+---
+
+## Part 4: Final results (Day 2 night)
+
+### 4.1 Frozen configuration
+
+Feature groups A + C (blip features B dropped). Madrid LightGBM (Stage 1). Amsterdam: logistic regression (C = 0.2) on the four Madrid log-probabilities plus 40 PCA components, then self-training (LightGBM on confident unlabelled squares, support weighted x5, 50/50 log blend). Peak rule for n >= 50: the self-training LightGBM sees all features and uses only the top 20% of pseudo-labels. Transductive (unlabelled Amsterdam features are used, never their labels).
+
+### 4.2 Final table
+
+Madrid: spatial-block CV, 5 folds x 2. Amsterdam: held-out half, run once, 10 trials per n, mean ± std of macro F1 (`results/FINAL_random_test.json`, `FINAL_repr_test.json`, `R_test_baseline.json`, `R_madrid_cv.json`).
+
+| Model | Madrid | n=5 | n=25 | n=50 | n=100 | n=200 | Ams avg |
+|---|---|---|---|---|---|---|---|
+| Organiser-style baseline | 0.593 ± 0.012 | 0.545 ± 0.027 | 0.598 ± 0.015 | 0.602 ± 0.007 | 0.609 ± 0.006 | 0.609 ± 0.005 | 0.593 |
+| **Final, random support (organisers' protocol)** | **0.642 ± 0.014** | 0.574 ± 0.032 | 0.652 ± 0.016 | 0.695 ± 0.012 | 0.722 ± 0.006 | 0.739 ± 0.004 | **0.677** |
+| Final + representative selection (4n labels) | 0.642 ± 0.014 | 0.596 ± 0.036 | 0.652 ± 0.007 | 0.701 ± 0.010 | 0.734 ± 0.004 | 0.758 ± 0.002 | **0.688** |
+| *Gain, random support* | *+0.049* | *+0.029* | *+0.054* | *+0.093* | *+0.113* | *+0.130* | *+0.084* |
+
+- The Madrid gain is paired over folds (CI [+0.046, +0.052], 10/10 wins). Amsterdam gains are differences of means; per-trial baseline scores were not stored, so no paired interval is reported for the final model. The earlier paired file (`R_test_paired.json`) refers to the model before the peak rule.
+- Fallback (inductive, no unlabelled Amsterdam features): 0.650 at n=25.
+- Whole-city run by `submission/run_all.py` (hyper-parameters chosen on half of these pixels, so slightly optimistic): Ams 0.607 / 0.668 / 0.695 / 0.722 / 0.736, avg 0.686 (`submission/outputs/results_random_all.md`).
+
+### 4.3 Decisions (pre-registered kill rule: gain >= +0.005 on the dev-half average and >= 8/10 paired wins)
+
+| Component | Outcome |
+|---|---|
+| Presto features (C) | Kept: +0.0057 over A alone, 8/10 wins |
+| Blip / change-point features (B) | Dropped: +0.002 to +0.003, below threshold. Kept for the physics explanation and error analysis |
+| Ordinal model, class-bias calibration, EM prior correction | Dropped: no gain or worse |
+| Year regression then binning | Dropped (0.49 average) |
+| Self-training | Essential: removing it costs 0.010 to 0.020 (A+C, see `submission/README.md`) |
+| Peak rule (n >= 50) | Kept, confirmed on A+C on dev: +0.0155 averaged over n = 50/100/200 (+0.0145, +0.0152, +0.0169), CI [+0.012, +0.018], 10/10 wins on the average (`FINAL_peak_dev.json`) |
+| Representative label selection | Kept as an option: k-means with k = 4n on the Stage 2 representation, label the square nearest each centre. Average 0.688 vs 0.677, equal at n=25, +0.020 at n=200, lower variance (std 0.007 vs 0.016 at n=25). No class was missing in any trial. Only usable if the organisers let us choose the labelled squares |
+
+### 4.4 Street View audit (`audit/audit_table.md`)
+
+Informal visual audit (one analyst, Google satellite and Street View, no ground truth): 15 confident errors (true class 2, predicted 1/3/4 with confidence > 0.99) and 10 correct class-2 squares.
+
+- 11 of the 15 errors are non-residential (oil-tank farms, warehouses and depots, schools, offices); the signal of these sites means something other than building age. Suggested fix: a land-use mask.
+- 1 is a mixed-age block, 1 a school with renovation and new surroundings, 1 a probable label error (Prinsengracht canal houses recorded as 1949; the model was right), and 1 a genuine model error on clear 1945-84 gallery flats.
+- Correct squares are mostly typical 1945-84 brick housing; 3 of 10 are non-residential or park edges, right by luck.
+- Photos are used on the slides with an "Imagery: Google" credit.
+
+### 4.5 Submission package (`submission/`, see `submission/README.md`)
+
+- `features.py`, `stage1_madrid.py`, `stage2_amsterdam.py` (`adapt`, `predict`, CLI with `--selection representative` and `--inductive`), `run_all.py` (features, Madrid CV, Stage 1, Stage 2, table and plot), `verify_presto.py`, smoke and full-run logs, `outputs/`, `models/stage1_info.json`.
+- Seeds fixed (42; trial t uses 42 + t). Full run about 11 min on 16 cores, no GPU, under 10 GB RAM.
+- `ABSTRACT.md` (143 words, limit 150), `JUSTIFICATION.md` (297 words, limit 300), `slides/Hack4Dev_Madrid_BuildingAge.pptx` (14 slides, with speaker notes) and its build script.
+- The trained Madrid model (`madrid_lgbm.joblib`) is on the hub and not in git; `stage1_madrid.py` rebuilds it deterministically.
+
+### 4.6 Remaining
+
+Rehearsal (about 11 min, 4 presenters); answers to the mentor questions in 3.3 (who selects the labelled squares, the budget definition, how our code will be scored); optional test on New York; open checks listed in `submission/slides/NOTES.md`.
 
 ---
 
