@@ -1,12 +1,12 @@
 import sys, os, time, json
-sys.path.insert(0,'/home/participant-f1/team'); sys.path.insert(0,'/home/participant-f1/team/final'); sys.path.insert(0,'/home/participant-f1/team/P')
-sys.path.insert(0,'/home/participant-f1/team/A'); sys.path.insert(0,'/home/participant-f1/team/B')
+sys.path.insert(0,'/home/participant-f1/.h4d'); sys.path.insert(0,'/home/participant-f1/.h4d/final'); sys.path.insert(0,'/home/participant-f1/.h4d/P')
+sys.path.insert(0,'/home/participant-f1/.h4d/A'); sys.path.insert(0,'/home/participant-f1/.h4d/B')
 import numpy as np
 import pipeline as PL
 PL.NJ = 4; PL.P_MAD['n_jobs'] = 4
 import adapt_v2 as AV
 from common import fewshot_eval, summary
-D = '/home/participant-f1/team/P'
+D = '/home/participant-f1/.h4d/P'
 
 def load():
     mm, Xm = PL.features('Madrid', ('A','B','C')); am, Xa = PL.features('Amsterdam', ('A','B','C'))

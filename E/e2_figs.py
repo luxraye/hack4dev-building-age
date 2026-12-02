@@ -1,13 +1,13 @@
 
 import sys, json
-sys.path.insert(0,'/home/participant-f1/team')
+sys.path.insert(0,'/home/participant-f1/.h4d')
 import numpy as np, pandas as pd
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from sklearn.metrics import f1_score, confusion_matrix
 from scipy.stats import spearmanr
 from common import load_city
-OUT = '/home/participant-f1/team/E/'; FIG = OUT + 'figs/'
+OUT = '/home/participant-f1/.h4d/E/'; FIG = OUT + 'figs/'
 plt.rcParams.update({'font.size': 15, 'axes.titlesize': 17, 'axes.labelsize': 15, 'figure.dpi': 150, 'savefig.dpi': 150, 'savefig.bbox': 'tight'})
 OI = {'blue': '#0072B2', 'orange': '#E69F00', 'green': '#009E73', 'verm': '#D55E00', 'sky': '#56B4E9', 'pink': '#CC79A7', 'grey': '#7f7f7f', 'yellow': '#F0E442'}
 CL = [1, 2, 3, 4]
@@ -90,7 +90,7 @@ a.set_title('Amsterdam n=25, trial 0 (test half): %.0f%% wrong' % (100 * e0.mean
 for a in ax: a.set_aspect('equal'); a.set_xticks([]); a.set_yticks([]); a.invert_yaxis()
 fig.suptitle('Where the model is wrong (red) vs right (grey)', fontsize=18); fig.savefig(FIG + 'e_error_maps.png'); plt.close(fig)
 # (f) F1 vs log2 samples
-F = json.load(open('/home/participant-f1/team/results/F_ABC_test.json'))['amsterdam']; B = json.load(open('/home/participant-f1/team/results/00_organiser_baseline.json'))['amsterdam']
+F = json.load(open('/home/participant-f1/.h4d/results/F_ABC_test.json'))['amsterdam']; B = json.load(open('/home/participant-f1/.h4d/results/00_organiser_baseline.json'))['amsterdam']
 ns = [5, 25, 50, 100, 200]
 fig, a = plt.subplots(figsize=(9.5, 6))
 for D, c, l, m in [(B, OI['grey'], 'Organiser baseline (prototype)', 's'), (F, OI['blue'], 'Final model', 'o')]:

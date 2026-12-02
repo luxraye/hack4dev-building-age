@@ -35,6 +35,6 @@ Not included in the repo; the datasets belong to the organisers. On the hackatho
 To run on the JupyterHub:
 
 ```python
-import sys; sys.path.insert(0, '/home/participant-f1/team')
+import sys; sys.path.insert(0, '/home/participant-f1/.h4d')
 from common import *
 ```

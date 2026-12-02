@@ -1,13 +1,13 @@
 
 # Track C: Presto embeddings for Landsat annual series
 import sys, numpy as np, pandas as pd, torch, time
-sys.path.insert(0,'/home/participant-f1/team/C/presto'); sys.path.insert(0,'/home/participant-f1/team')
+sys.path.insert(0,'/home/participant-f1/.h4d/C/presto'); sys.path.insert(0,'/home/participant-f1/.h4d')
 import single_file_presto as sfp
 from pyproj import Transformer
 torch.set_num_threads(4)
 
 def load_presto():
-    m=sfp.Presto.construct(); m.load_state_dict(torch.load('/home/participant-f1/team/C/presto/data/default_model.pt',map_location='cpu')); m.eval()
+    m=sfp.Presto.construct(); m.load_state_dict(torch.load('/home/participant-f1/.h4d/C/presto/data/default_model.pt',map_location='cpu')); m.eval()
     return m.encoder
 
 # Presto normed band order (17): VV,VH,B2,B3,B4,B5,B6,B7,B8,B8A,B11,B12,temp,precip,elev,slope,NDVI

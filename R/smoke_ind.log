@@ -1,0 +1,6 @@
+5 {'ind_cityrank': np.float64(0.6408), 'ind_madrank': np.float64(0.6335)} 3
+25 {'ind_cityrank': np.float64(0.6506), 'ind_madrank': np.float64(0.656)} 7
+50 {'ind_cityrank': np.float64(0.6988), 'ind_madrank': np.float64(0.6872)} 10
+100 {'ind_cityrank': np.float64(0.7035), 'ind_madrank': np.float64(0.6932)} 14
+200 {'ind_cityrank': np.float64(0.7186), 'ind_madrank': np.float64(0.7131)} 18
+{'ind_cityrank': np.float64(0.6825), 'ind_madrank': np.float64(0.6766)} DONE

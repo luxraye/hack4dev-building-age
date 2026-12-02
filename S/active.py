@@ -28,7 +28,7 @@ import os
 os.environ.setdefault('OMP_NUM_THREADS', '8')
 import sys, time, argparse, json
 import numpy as np
-sys.path.insert(0, '/home/participant-f1/team'); sys.path.insert(0, '/home/participant-f1/team/final')
+sys.path.insert(0, '/home/participant-f1/.h4d'); sys.path.insert(0, '/home/participant-f1/.h4d/final')
 import pipeline as PL
 from common import summary, SHOTS
 from sklearn.cluster import KMeans, MiniBatchKMeans
@@ -37,7 +37,7 @@ from sklearn.metrics import f1_score
 
 NJ = 8
 PL.NJ = NJ
-D = '/home/participant-f1/team/S/'
+D = '/home/participant-f1/.h4d/S/'
 Z = np.load(D + 'Z.npy'); P0 = np.load(D + 'P0.npy'); ya = np.load(D + 'ya.npy')
 POOL = np.load(D + 'pool_test.npy'); BLK = np.load(D + 'block.npy')
 CL = np.array([1, 2, 3, 4])

@@ -1,6 +1,6 @@
 
 import sys, json, time
-sys.path.insert(0,'/home/participant-f1/team'); sys.path.insert(0,'/home/participant-f1/team/final'); sys.path.insert(0,'/home/participant-f1/team/A'); sys.path.insert(0,'/home/participant-f1/team/B')
+sys.path.insert(0,'/home/participant-f1/.h4d'); sys.path.insert(0,'/home/participant-f1/.h4d/final'); sys.path.insert(0,'/home/participant-f1/.h4d/A'); sys.path.insert(0,'/home/participant-f1/.h4d/B')
 import numpy as np, pandas as pd, lightgbm as lgb
 from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.ensemble import RandomForestClassifier
@@ -9,7 +9,7 @@ import pipeline as PL
 from common import *
 import featsA as FA, B_change
 PL.NJ = 4; PL.P_MAD['n_jobs'] = 4
-OUT = '/home/participant-f1/team/E/'
+OUT = '/home/participant-f1/.h4d/E/'
 t0 = time.time()
 G = ('A', 'B', 'C')
 mm, Xm = PL.features('Madrid', G); am, Xa = PL.features('Amsterdam', G)

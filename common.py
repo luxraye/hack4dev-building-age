@@ -1,7 +1,7 @@
 """Shared data + evaluation harness for the team. Every experiment uses this so scores are comparable.
 
 Usage:
-    import sys; sys.path.insert(0, '/home/participant-f1/team')
+    import sys; sys.path.insert(0, '/home/participant-f1/.h4d')
     from common import *
     m_meta, m_cube, m_obs = load_city('Madrid')      # cube: (N, 42 years, 6 bands), gap-filled
     a_meta, a_cube, a_obs = load_city('Amsterdam')
@@ -17,7 +17,7 @@ BANDS = ['Blue', 'Green', 'Red', 'NIR', 'SWIR1', 'SWIR2']
 CLASS_EVENTS = {'Amsterdam': 1945, 'Madrid': 1960}
 BLUE_MAX = 15000
 DATA = '/home/participant-f1/Building_Age_Classification/data'
-TEAM = '/home/participant-f1/team'
+TEAM = '/home/participant-f1/.h4d'
 CACHE = f'{TEAM}/cache'
 RESULTS = f'{TEAM}/results'
 SHOTS = [5, 25, 50, 100, 200]

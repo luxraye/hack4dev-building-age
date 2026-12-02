@@ -7,7 +7,7 @@ Support and query are both drawn inside one half; unlabelled features of all Ams
 (per-city z-score, PCA, pseudo-labels), never their labels.
 """
 import sys, os, time, json, hashlib
-sys.path.insert(0, '/home/participant-f1/team'); sys.path.insert(0, '/home/participant-f1/team/A'); sys.path.insert(0, '/home/participant-f1/team/B')
+sys.path.insert(0, '/home/participant-f1/.h4d'); sys.path.insert(0, '/home/participant-f1/.h4d/A'); sys.path.insert(0, '/home/participant-f1/.h4d/B')
 import numpy as np, pandas as pd, lightgbm as lgb
 from sklearn.decomposition import PCA
 from sklearn.linear_model import LogisticRegression
@@ -17,7 +17,7 @@ import featsA as FA
 import B_change
 
 NJ = 12
-FEAT_CACHE = '/home/participant-f1/team/cache'
+FEAT_CACHE = '/home/participant-f1/.h4d/cache'
 
 
 def city_z(X):
@@ -28,7 +28,7 @@ def city_z(X):
 
 
 def presto(meta, city):
-    df = pd.read_parquet(f'/home/participant-f1/team/C/presto_{city}.parquet')
+    df = pd.read_parquet(f'/home/participant-f1/.h4d/C/presto_{city}.parquet')
     df = meta[['px_key', 'py_key']].merge(df, on=['px_key', 'py_key'], how='left')
     return df.drop(columns=['px_key', 'py_key']).to_numpy(np.float32)
 

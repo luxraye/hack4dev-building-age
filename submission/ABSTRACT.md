@@ -1,0 +1,5 @@
+# Abstract (Hack4Dev 2026, Team Madrid)
+
+Many fast-growing cities, Gaborone among them, lack reliable records of when buildings were built. We classify building age from 40 years of free Landsat imagery, learning in Madrid and adapting to Amsterdam with only 5 to 200 labelled squares per class. Each 30 m square is described by its percentile rank within its own city, which cancels climate and sensor differences, plus embeddings from NASA Harvest's pretrained Presto model. A LightGBM trained on Madrid gives a first guess; a small corrector learned from the Amsterdam labels fixes it, and the model then teaches itself from confident unlabelled squares. Validated with spatial blocks and a held-out Amsterdam half, it beats the organisers' baseline by +0.075 macro F1 on average and +0.054 at 25 labels per class, winning all 10 paired trials. A construction-event detector explains the physics: new buildings strip vegetation. Errors cluster at era boundaries and industrial sites.
+
+Word count: 148 (limit 150)

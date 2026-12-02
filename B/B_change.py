@@ -1,6 +1,6 @@
 
 import numpy as np, pandas as pd
-import sys; sys.path.insert(0,'/home/participant-f1/team')
+import sys; sys.path.insert(0,'/home/participant-f1/.h4d')
 from common import indices, YEARS, BANDS
 
 def seg_scan(x, w, minseg=3):

@@ -1,0 +1,10 @@
+built A: feats 448 secs 139
+A n=5 def=0.6505 lr=0.6451 secs 142
+A n=25 def=0.6783 lr=0.6657 secs 145
+A n=50 def=0.6951 lr=0.7020 secs 148
+A n=100 def=0.7164 lr=0.7033 secs 152
+A n=200 def=0.7274 lr=0.7182 secs 155
+A lr:0.6869 ord:0.5510 lrord:0.6356 lr_bias:0.6813 def:0.6935 defo:0.6917 def_bias:0.6936 lr_em:0.6421 lr_em05:0.6594 def_em:0.6928 def_em05:0.6939 secs 155
+verify pipeline.eval_ams def per n: [0.6505, 0.6783, 0.6951, 0.7164, 0.7274]  mine: [np.float64(0.6505), np.float64(0.6783), np.float64(0.6951), np.float64(0.7164), np.float64(0.7274)]
+draws identical to fewshot_eval: True
+DONE

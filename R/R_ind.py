@@ -7,7 +7,7 @@ Two variants:
 usage: python R_ind.py --groups AB --trials 10"""
 import argparse, json, time, numpy as np, pandas as pd
 from R_lib import *
-sys.path.insert(0, '/home/participant-f1/team/A')
+sys.path.insert(0, '/home/participant-f1/.h4d/A')
 import featsA as FA
 
 ap = argparse.ArgumentParser()

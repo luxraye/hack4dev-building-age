@@ -1,4 +1,4 @@
-# Smoke test: NYC Brooklyn ~2x2 km. Copy of /home/participant-f1/team/X/c_smoke.py (hub).
+# Smoke test: NYC Brooklyn ~2x2 km. Copy of /home/participant-f1/.h4d/X/c_smoke.py (hub).
 import sys,subprocess,time,json,urllib.parse,urllib.request
 import numpy as np
 import shapely, pyproj, rasterio, pystac_client, planetary_computer

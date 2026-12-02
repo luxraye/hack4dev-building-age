@@ -1,4 +1,4 @@
-# Planetary Computer anonymous STAC + COG window read test (hub copy: /home/participant-f1/team/X/a_test.py)
+# Planetary Computer anonymous STAC + COG window read test (hub copy: /home/participant-f1/.h4d/X/a_test.py)
 import time, pystac_client, planetary_computer, rasterio
 from rasterio.windows import from_bounds
 from rasterio.warp import transform_bounds

@@ -13,7 +13,7 @@ Transductive by design: Z uses the UNLABELLED features of all Amsterdam pixels (
 self-training step pseudo-labels the query pixels.  No Amsterdam labels other than the support are ever used.
 """
 import os, sys
-sys.path.insert(0, '/home/participant-f1/team'); sys.path.insert(0, '/home/participant-f1/team/final')
+sys.path.insert(0, '/home/participant-f1/.h4d'); sys.path.insert(0, '/home/participant-f1/.h4d/final')
 import numpy as np, joblib
 import pipeline as PL
 from R_lib import lr_fit, selftrain_lgbm_logp, softmax, CL, NJ

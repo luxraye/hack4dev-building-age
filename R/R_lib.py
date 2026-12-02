@@ -7,7 +7,7 @@ for every config), so all comparisons are paired by trial.
 """
 import os, sys, json, time
 os.environ.setdefault('OMP_NUM_THREADS', '4')
-sys.path.insert(0, '/home/participant-f1/team'); sys.path.insert(0, '/home/participant-f1/team/final')
+sys.path.insert(0, '/home/participant-f1/.h4d'); sys.path.insert(0, '/home/participant-f1/.h4d/final')
 import numpy as np, joblib, lightgbm as lgb
 from sklearn.linear_model import LogisticRegression
 from sklearn.decomposition import PCA
@@ -17,7 +17,7 @@ from common import SEED, SHOTS, load_city
 
 NJ = 4
 PL.NJ = NJ; PL.P_MAD['n_jobs'] = NJ
-RD = '/home/participant-f1/team/R'; CD = RD + '/cache'; os.makedirs(CD, exist_ok=True)
+RD = '/home/participant-f1/.h4d/R'; CD = RD + '/cache'; os.makedirs(CD, exist_ok=True)
 CL = np.array([1, 2, 3, 4])
 
 

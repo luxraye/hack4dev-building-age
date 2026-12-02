@@ -1,7 +1,7 @@
 
 # Track B experiment driver (run after B_change.py is importable). Reproduces B_* results.
 import sys, warnings; warnings.filterwarnings('ignore')
-sys.path.insert(0,'/home/participant-f1/team'); sys.path.insert(0,'/home/participant-f1/team/B')
+sys.path.insert(0,'/home/participant-f1/.h4d'); sys.path.insert(0,'/home/participant-f1/.h4d/B')
 from common import *
 import numpy as np, lightgbm as lgb
 from sklearn.linear_model import LogisticRegression
