@@ -1,0 +1,46 @@
+{
+ "name": "R_test_final",
+ "pool": "test",
+ "trials": 10,
+ "config": {
+  "groups": [
+   "A",
+   "C"
+  ],
+  "C": 0.2,
+  "n_lr": 44,
+  "blend": 0.5,
+  "selftrain": {
+   "5": true,
+   "25": true,
+   "50": true,
+   "100": true,
+   "200": true
+  },
+  "post": "none",
+  "note": "LR on [4 Madrid log-probs, 40 PCs]; optional LGBM self-training (40%/class pseudo-labels, support x5) blended 50/50 in log space"
+ },
+ "amsterdam": {
+  "5": {
+   "mean": 0.5738637793194733,
+   "std": 0.03222331308519231
+  },
+  "25": {
+   "mean": 0.6523016410084874,
+   "std": 0.01619725480723913
+  },
+  "50": {
+   "mean": 0.6854745241234675,
+   "std": 0.011074292067021346
+  },
+  "100": {
+   "mean": 0.7072256806646295,
+   "std": 0.0047522653443025165
+  },
+  "200": {
+   "mean": 0.7179997146550801,
+   "std": 0.003510163851424539
+  }
+ },
+ "ams_avg": 0.6673730679542277
+}

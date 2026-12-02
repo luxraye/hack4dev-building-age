@@ -1,0 +1,29 @@
+{
+ "name": "R_test_baseline",
+ "pool": "test",
+ "trials": 10,
+ "config": "organiser-style: 58 baseline feats, StandardScaler fitted on Madrid, nearest class mean on support",
+ "amsterdam": {
+  "5": {
+   "mean": 0.5446572174460983,
+   "std": 0.027010426618057304
+  },
+  "25": {
+   "mean": 0.5982372117780324,
+   "std": 0.015277693647478267
+  },
+  "50": {
+   "mean": 0.602332220377087,
+   "std": 0.006943412331999773
+  },
+  "100": {
+   "mean": 0.6088082255946775,
+   "std": 0.005647415981531776
+  },
+  "200": {
+   "mean": 0.6091663716249063,
+   "std": 0.0047772153770081855
+  }
+ },
+ "ams_avg": 0.5926402493641604
+}

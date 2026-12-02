@@ -26,7 +26,9 @@ def line(lbl, r):
         f" | avg {r['avg']['diff']:+.4f} [{r['avg']['ci'][0]:+.4f},{r['avg']['ci'][1]:+.4f}] wins {r['avg']['wins']} keep={r['keep']}"
 
 
-out = {'scores': {g: {k: ms(v) for k, v in d.items()} for g, d in F.items()}, 'comparisons': {}}
+scores = {g: {k: ms(v) for k, v in d.items()} for g, d in F.items()}
+out = {'rule': 'keep iff n-averaged paired diff >= 0.005 and wins >= 8/10; per-n entries: [diff, wins]; avg: diff, 95% bootstrap CI, wins',
+       'comparisons': {}}
 C = out['comparisons']
 for g in F:
     if g != 'A' and 'def' in F[g] and 'A' in F:
@@ -43,7 +45,15 @@ for g in F:
 for k, r in C.items():
     print(line(k, r))
 print()
-for g, d in out['scores'].items():
+for g, d in scores.items():
     for k in ('def', 'lr', 'ind_cityrank', 'ind_madrank'):
         if k in d: print(g, k, d[k])
-json.dump(to_jsonable(out), open(f'{RD}/R_dev_decisions.json', 'w'), indent=1)
+def compact(r):
+    c = {str(n): [round(r[str(n)]['diff'], 4), r[str(n)]['wins']] for n in SHOTS}
+    c['avg'] = dict(diff=round(r['avg']['diff'], 4), ci=[round(v, 4) for v in r['avg']['ci']], wins=r['avg']['wins'])
+    c['keep'] = r['keep']
+    return c
+
+
+out['comparisons'] = {k: compact(r) for k, r in C.items()}
+json.dump(to_jsonable(out), open(f'{RD}/R_dev_decisions.json', 'w'), separators=(',', ':'))
