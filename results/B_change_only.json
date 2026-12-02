@@ -1,0 +1,36 @@
+{
+ "name": "B_change_only",
+ "time": "14:50",
+ "notes": "119 change-point feats (per-band/index 2-seg step scan, joint break, jumps, rolling var), LGBM balanced",
+ "madrid": {
+  "mean": 0.6124739923989677,
+  "std": 0.011098959084909437,
+  "cm": [
+   [
+    0.535,
+    0.351,
+    0.065,
+    0.049
+   ],
+   [
+    0.186,
+    0.643,
+    0.106,
+    0.065
+   ],
+   [
+    0.065,
+    0.205,
+    0.599,
+    0.131
+   ],
+   [
+    0.036,
+    0.126,
+    0.171,
+    0.667
+   ]
+  ]
+ },
+ "amsterdam": null
+}

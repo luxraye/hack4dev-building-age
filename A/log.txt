@@ -1,0 +1,21 @@
+zero-shot featsA cityz 0.5298 162.29982662200928
+['S2S1_early', 'Green_stepup', 'Red_stepup', 'rkNIR_early', 'rkS2S1_early', 'Blue_stepup', 'NIR_mean', 'S2S1_l_e', 'Red_std', 'S2S1_slope', 'NIR_early', 'Red_stepup_yr', 'Green_std', 'MNDWI_slope_pre04', 'rkMNDWI_mid', 'rkNDVI_stepdn', 'rkNIR_mid', 'NIR_mid', 'rkUI_early', 'rkS2S1_mid', 'rkMNDWI_early', 'rkMNDWI_mean', 'rkRB_early', 'rkMNDWI_stepup_yr', 'MNDWI_mid']
+[[2289 4166  777  336]
+ [ 973 5060 1479 1290]
+ [ 198 1113 4053 1381]
+ [  58  234  221 2364]]
+proto all448 cityz 0.520 0.597 0.615 0.628 0.626 | avg 0.597
+proto top60 cityz 0.482 0.566 0.577 0.587 0.588 | avg 0.560
+proto base58 cityz 0.538 0.600 0.610 0.614 0.616 | avg 0.596
+LR on Madrid logprobs C 0.1 0.518 0.608 0.613 0.611 0.617 | avg 0.593
+LR on Madrid logprobs C 1.0 0.511 0.602 0.609 0.608 0.615 | avg 0.589
+LR [logP,PCA40] C 0.01 0.494 0.624 0.648 0.662 0.678 | avg 0.621
+LR [logP,PCA40] C 0.05 0.547 0.650 0.668 0.680 0.695 | avg 0.648
+proto PCA40 0.521 0.597 0.614 0.627 0.625 | avg 0.597
+transductive proto PCA40 0.462 0.516 0.533 0.564 0.588 | avg 0.533
+transductive proto + Madrid recal prior 0.521 0.625 0.633 0.635 0.643 | avg 0.611
+LR [logP,PCA40] C 0.2 0.560 0.657 0.672 0.685 0.700 | avg 0.655
+LR [logP,PCA40] C 1.0 0.548 0.649 0.657 0.676 0.694 | avg 0.645
+LR PCA40 only (no Madrid) C0.05 0.509 0.615 0.640 0.663 0.678 | avg 0.621
+LR [logP,PCA80] C0.05 0.547 0.651 0.669 0.681 0.697 | avg 0.649
+LR [logP,all448 scaled] C0.05 0.557 0.657 0.671 0.687 0.704 | avg 0.655

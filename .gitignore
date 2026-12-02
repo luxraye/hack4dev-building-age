@@ -1,0 +1,10 @@
+# data and large artefacts stay on the JupyterHub
+cache/
+data/
+*.parquet
+*.npz
+*.pkl
+*.pt
+C/presto/
+__pycache__/
+.ipynb_checkpoints/
