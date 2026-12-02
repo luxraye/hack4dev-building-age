@@ -1,0 +1,14 @@
+features ready [6s]
+Madrid spatial-block CV macro F1: 0.6415 +- 0.0130
+Stage 1 trained on 76263 Madrid pixels x 1088 features in 443s -> /home/participant-f1/.h4d/submission/models
+stage 1 ready [450s]
+  n=  5: 0.6066 +- 0.0178  (10 trials) [470s]
+  n= 25: 0.6683 +- 0.0086  (10 trials) [484s]
+  n= 50: 0.6949 +- 0.0086  (10 trials) [535s]
+  n=100: 0.7221 +- 0.0061  (10 trials) [587s]
+  n=200: 0.7363 +- 0.0044  (10 trials) [642s]
+| | Madrid (spatial CV) | Ams n=5 | Ams n=25 | Ams n=50 | Ams n=100 | Ams n=200 | Ams avg |
+|---|---|---|---|---|---|---|---|
+| ours | 0.641 ± 0.013 | 0.607 ± 0.018 | 0.668 ± 0.009 | 0.695 ± 0.009 | 0.722 ± 0.006 | 0.736 ± 0.004 | 0.686 |
+| organiser baseline | 0.594 (our spatial CV) | 0.544 | 0.599 | 0.608 | 0.613 | 0.615 | |
+DONE in 643s -> /home/participant-f1/.h4d/submission/outputs

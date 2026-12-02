@@ -1,0 +1,30 @@
+{
+ "groups": [
+  "A",
+  "C"
+ ],
+ "n_features": 1088,
+ "n_pixels": 76263,
+ "params": {
+  "n_estimators": 500,
+  "learning_rate": 0.05,
+  "num_leaves": 63,
+  "subsample": 0.8,
+  "subsample_freq": 1,
+  "colsample_bytree": 0.5,
+  "class_weight": "balanced",
+  "verbose": -1,
+  "random_state": 42
+ },
+ "madrid_cv": {
+  "mean": 0.6414510561182263,
+  "std": 0.01302024510490854,
+  "f1s": [
+   0.6271406293336111,
+   0.6346410324775311,
+   0.6319723978667305,
+   0.6523647531824648,
+   0.6611364677307936
+  ]
+ }
+}
