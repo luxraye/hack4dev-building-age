@@ -1,0 +1,36 @@
+{
+ "name": "C_presto_base_lgb_madrid",
+ "time": "15:55",
+ "notes": "Presto 640-d embeddings + 58 baseline feats, LGBM Madrid spatial CV",
+ "madrid": {
+  "mean": 0.6317890474522911,
+  "std": 0.012417203124618505,
+  "cm": [
+   [
+    0.551,
+    0.345,
+    0.059,
+    0.045
+   ],
+   [
+    0.169,
+    0.673,
+    0.101,
+    0.057
+   ],
+   [
+    0.058,
+    0.193,
+    0.618,
+    0.131
+   ],
+   [
+    0.03,
+    0.122,
+    0.172,
+    0.676
+   ]
+  ]
+ },
+ "amsterdam": null
+}
