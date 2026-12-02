@@ -1,0 +1,79 @@
+{
+ "name": "S_repr_b",
+ "time": "18:45",
+ "notes": "active selection repr, interp (b) query until every class >= n; pool=test half, score on non-selected pool pixels; Z=pipeline groups A; prior=cal; fallback=True; trials=10; labels_mean per n: 5:35 25:121 50:234 100:455 200:906 [copy: f1s stripped, floats rounded to 4 dp]",
+ "madrid": null,
+ "amsterdam": {
+  "5": {
+   "mean": 0.5861,
+   "std": 0.0256,
+   "labels_mean": 35.0,
+   "labels_std": 5.0,
+   "missing_classes_mean": 0.0,
+   "class_counts_mean": [
+    7.7,
+    8.0,
+    6.2,
+    13.1
+   ],
+   "min_class_count_mean": 5.4
+  },
+  "25": {
+   "mean": 0.654,
+   "std": 0.0064,
+   "labels_mean": 121.0,
+   "labels_std": 3.0,
+   "missing_classes_mean": 0.0,
+   "class_counts_mean": [
+    30.1,
+    31.2,
+    32.0,
+    27.7
+   ],
+   "min_class_count_mean": 26.9
+  },
+  "50": {
+   "mean": 0.6734,
+   "std": 0.0068,
+   "labels_mean": 234.0,
+   "labels_std": 4.9,
+   "missing_classes_mean": 0.0,
+   "class_counts_mean": [
+    55.4,
+    56.6,
+    66.7,
+    55.3
+   ],
+   "min_class_count_mean": 53.2
+  },
+  "100": {
+   "mean": 0.6962,
+   "std": 0.0053,
+   "labels_mean": 455.0,
+   "labels_std": 5.0,
+   "missing_classes_mean": 0.0,
+   "class_counts_mean": [
+    104.4,
+    113.8,
+    131.5,
+    105.3
+   ],
+   "min_class_count_mean": 103.2
+  },
+  "200": {
+   "mean": 0.7095,
+   "std": 0.0049,
+   "labels_mean": 906.0,
+   "labels_std": 11.1,
+   "missing_classes_mean": 0.0,
+   "class_counts_mean": [
+    204.5,
+    234.3,
+    263.4,
+    203.8
+   ],
+   "min_class_count_mean": 202.7
+  }
+ },
+ "ams_avg": 0.6638
+}
