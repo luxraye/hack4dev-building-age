@@ -1,0 +1,16 @@
+[18s] summer items 013/032: 475
+[18s] selected scenes 122 years with >=1 scene 41
+[19s] grid 507 x 514 origin 581895.0 4510005.0
+[19s] reading 122 scenes x 7 assets
+[28s]   scene 0 1984 0 valid frac 0.96
+[55s]   scene 20 1991 0 valid frac 0.977
+[88s]   scene 40 1997 2 valid frac 0.437
+[120s]   scene 60 2004 1 valid frac 0.979
+[147s]   scene 80 2011 0 valid frac 0.621
+[178s]   scene 100 2017 2 valid frac 0.676
+[205s]   scene 120 2024 1 valid frac 0.993
+[205s] scenes read; reprojected (misaligned) assets: 0
+[721s] footprints: count 369753 fetched 369753 unique with geometry 369753
+[762s] label raster done; pixels cov>=0.15: 137890 and with year: 136630
+[763s] pixels with >= 30 observed years: 135984 of 136630
+[829s] DONE classes {1: 90604, 2: 33120, 3: 6865, 4: 5395} years pct {5: 1900.0737335834897, 25: 1920.0, 50: 1930.6666666666667, 75: 1955.9438575899844, 95: 2000.0} platforms {'landsat-5': 64, 'landsat-7': 43, 'landsat-8': 11, 'landsat-9': 4}

@@ -1,0 +1,15 @@
+  built NYC group A: (135984, 448) in 23s
+  built NYC group C: (135984, 640) in 204s
+[235s] NYC features (135984, 1088) class counts {1: 90604, 2: 33120, 3: 6865, 4: 5395}
+[243s] zero-shot macro F1 0.1381 {1: 4063, 2: 50481, 3: 32440, 4: 49000}
+[247s] shots [5, 25, 50, 100, 200] dropped []
+[338s] n=5 ours_random 0.2627+-0.0481 ours_repr 0.2880+-0.0368 baseline 0.2331+-0.0538
+[481s] n=25 ours_random 0.3488+-0.0193 ours_repr 0.3507+-0.0174 baseline 0.2829+-0.0355
+[885s] n=50 ours_random 0.3723+-0.0228 ours_repr 0.4049+-0.0137 baseline 0.3048+-0.0180
+[1250s] n=100 ours_random 0.4052+-0.0145 ours_repr 0.4379+-0.0167 baseline 0.2960+-0.0201
+[1706s] n=200 ours_random 0.4260+-0.0104 ours_repr 0.4716+-0.0145 baseline 0.2995+-0.0273
+Traceback (most recent call last):
+  File "/home/participant-f1/.h4d/X/nyc_eval.py", line 97, in <module>
+    json.dump(dict(name='NYC_data', class_counts=counts, n_pixels=int(len(y)), **info), open(f'{RES}/NYC_data.json', 'w'), indent=1)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: dict() got multiple values for keyword argument 'class_counts'
