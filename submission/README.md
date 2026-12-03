@@ -25,6 +25,7 @@ python stage1_madrid.py --cv       # Stage 1 only (+ spatial-block CV score) -> 
 python stage2_amsterdam.py --n 25 --seed 42                  # one adaptation, prints macro F1 on the unlabelled rest
 python stage2_amsterdam.py --n 25 --selection representative # we choose which 4n pixels to label (k-means)
 python stage2_amsterdam.py --n 25 --inductive                # fallback that uses no unlabelled Amsterdam pixels
+python stage2_amsterdam.py --n 25 --no_smooth                # switch off neighbour smoothing (default on: --r 2 --w 0.5)
 python verify_presto.py            # checks the Presto code reproduces the team's cached embeddings
 ```
 
@@ -33,6 +34,7 @@ In Python:
 ```python
 from stage2_amsterdam import adapt, predict
 r = adapt(25, seed=42, selection='random', transductive=True)   # r['f1'], r['pred'], r['query_idx'], r['support_idx']
+r = adapt(25, smooth=False)                                       # without neighbour smoothing (r=2, w=0.5 by default)
 pred = predict(my_support_idx, my_labels, my_query_idx)          # your own labels (row indices of the Amsterdam table)
 ```
 
@@ -48,12 +50,13 @@ pred = predict(my_support_idx, my_labels, my_query_idx)          # your own labe
 | Madrid 5-fold spatial CV | ≈ 6 min |
 | One Stage 2 adaptation | 1–10 s, depending on n |
 | Full `run_all.py` with cached features | ≈ 11 min (≈ 3 min with `--no_cv`) |
+| Full `run_all.py` from the raw parquet files (empty cache, n_jobs = 8) | {{RUNTIME}} |
 
 Features are cached in `H4D_CACHE`. Peak RAM is under 10 GB.
 
 **Trained Stage 1 model.** On the hub it is at `/home/participant-f1/.h4d/submission/models/madrid_lgbm.joblib`, together with `city_scalers.npz` (per-city feature mean and std) and `stage1_info.json`. It is not in git because of its size. `python stage1_madrid.py` rebuilds it deterministically.
 
-**Tested versions.** Python 3.12.3, numpy 2.5.5, pandas 3.1.1, scipy 1.18.1, scikit-learn 1.9.1, lightgbm 4.7.0, torch 2.15.0+cpu, einops 0.8.2, pyproj 3.8.0, pyarrow 26.0.1, joblib 1.6.0, matplotlib 3.11.2.
+**Tested versions.** See section 5 (Reproducibility).
 
 ## 2. Design in plain language
 
@@ -72,13 +75,17 @@ Features are cached in `H4D_CACHE`. Peak RAM is under 10 GB.
    - A logistic regression, trained on the *n* × 4 labelled pixels, corrects that guess. Its inputs are the Madrid scores plus 40 principal components of Amsterdam's own features.
    - **Self-training:** the most confident 40 % of each predicted class become pseudo-labels for a small LightGBM. Its output is blended 50/50 with the logistic regression.
    - **Peak rule (n ≥ 50):** this LightGBM also sees all 1,088 features and uses only the top 20 % of pseudo-labels.
+   - **Neighbour smoothing (default on).** Buildings of one age come in neighbourhoods. The blended class scores are
+     computed for every unlabelled Amsterdam pixel and turned into log-probabilities. Each pixel's final score is
+     half its own and half the average over the other unlabelled pixels in its 5 × 5 window (150 m × 150 m; `r = 2`,
+     `w = 0.5`). Labelled pixels are never used as neighbours, and no neighbour's *label* is used, only predictions.
 7. **Optional: choosing which pixels to label (`selection='representative'`).**
    - Instead of random pixels, we cluster Amsterdam into 4n groups (k-means on the Stage 2 representation) and label the pixel at the centre of each group.
    - The budget is the same, 4n labels, but the classes are no longer exactly balanced.
 
 **Transductive vs. inductive.**
-- **Transductive (default).** Stage 2 uses the *unlabelled* features of all Amsterdam pixels for the per-city z-score, the PCA and the pseudo-labels. It never uses their labels. This matches the real use case: all imagery of a new city is available, and only labels are scarce.
-- **Inductive (`transductive=False`).** Standardisation and PCA come from the labelled pixels only, percentile ranks are taken against Madrid, and there is no self-training. Use this when only the labelled pixels can be touched. On our dev half it scores about 0.02 lower on average (0.670 vs. 0.691).
+- **Transductive (default).** Stage 2 uses the *unlabelled* features of all Amsterdam pixels for the per-city z-score, the PCA, the pseudo-labels and the neighbour smoothing. It never uses their labels. This matches the real use case: all imagery of a new city is available, and only labels are scarce.
+- **Inductive (`transductive=False`).** Standardisation and PCA come from the labelled pixels only, percentile ranks are taken against Madrid, and there is no self-training and **no neighbour smoothing** (smoothing needs predictions for the unlabelled neighbours). Use this when only the labelled pixels can be touched. On our dev half it scores 0.670 on average, vs. 0.700 for the transductive path without smoothing and 0.721 with it.
 
 ## 3. Evaluation protocol and honest validation
 
@@ -94,22 +101,40 @@ Features are cached in `H4D_CACHE`. Peak RAM is under 10 GB.
   - Feature groups A + C: +0.0057 vs. A alone, 8/10 wins. Adding change-point features on top was killed (+0.002).
   - Self-training is kept at every *n*. Removing it cost 0.010–0.020.
   - Peak rule: +0.0155 averaged over n = 50/100/200, 10/10 wins, so it was kept.
-  - Killed: bias calibration, EM prior correction, ordinal models.
-- **Results.** Final configuration, Amsterdam **test half**, 10 trials per *n*, mean ± std of macro F1:
+  - Neighbour smoothing (challenger round, track CH/T): +0.0209 n-averaged [95 % CI +0.0199, +0.0221], 10/10 paired wins;
+    per n +0.024 / +0.026 / +0.018 / +0.018 / +0.018. r = 2..4 at w = 0.5 formed a plateau; we kept the smallest window.
+    Re-run with the integrated submission code on the same draws: 0.649 / 0.706 / 0.729 / 0.749 / 0.769, avg 0.721,
+    +0.0210 vs. no smoothing, 10/10 wins (`results/FINAL2_dev_verify*.json`).
+  - Killed: bias calibration, EM prior correction, ordinal models; in the challenger round TabPFN v2 as the Stage 2
+    classifier, metric learning, and XGBoost / CatBoost / ExtraTrees / ensembles for Stage 1 (Madrid CV 0.645 at best
+    vs. 0.642, below the kill rule).
+- **Protocol.** The organisers indicated that the labelled pixels are a **random sample of n per class**. Random
+  per-class support is therefore our headline protocol. Choosing which pixels to label (representative selection) is an
+  optional extension, off by default.
+- **Results.** Final configuration (with neighbour smoothing), Amsterdam **test half**, 10 trials per *n*, mean ± std of
+  macro F1 (`results/FINAL2_random_test.json`, `results/FINAL2_repr_test.json`):
 
 | | Madrid (spatial CV) | n=5 | n=25 | n=50 | n=100 | n=200 | Avg |
 |---|---|---|---|---|---|---|---|
-| **Ours, random labels (organisers' protocol)** | 0.642 ± 0.014 | 0.574 ± 0.032 | 0.652 ± 0.016 | 0.695 ± 0.012 | 0.722 ± 0.006 | 0.739 ± 0.004 | **0.677** |
-| Ours, representative labels (4n, k-means) | 0.642 ± 0.014 | 0.596 ± 0.036 | 0.652 ± 0.007 | 0.701 ± 0.010 | 0.734 ± 0.004 | 0.758 ± 0.002 | **0.688** |
+| **Ours, random labels — HEADLINE (organisers' protocol)** | 0.642 ± 0.014 | 0.588 ± 0.038 | 0.671 ± 0.019 | 0.710 ± 0.011 | 0.739 ± 0.008 | 0.755 ± 0.005 | **0.692** |
+| Ours, representative labels (optional extension: 4n labels, k-means) | 0.642 ± 0.014 | 0.643 ± 0.015 | 0.671 ± 0.006 | 0.705 ± 0.009 | 0.747 ± 0.006 | 0.767 ± 0.004 | 0.707 |
+| Ours before neighbour smoothing, random labels (same draws) | 0.642 ± 0.014 | 0.574 ± 0.032 | 0.652 ± 0.016 | 0.695 ± 0.012 | 0.722 ± 0.006 | 0.739 ± 0.004 | 0.677 |
 | Organiser-style baseline (same draws) | 0.593 ± 0.012 | 0.545 | 0.598 | 0.602 | 0.609 | 0.609 | 0.593 |
+
+On the test half, smoothing added +0.016 on average over the pre-smoothing model (same draws; 10/10 n-averaged wins,
+per n +0.014 / +0.019 / +0.014 / +0.016 / +0.016). Its per-n gain on test is a little smaller than on dev (+0.021).
+The "before smoothing" row used an earlier build of the Stage 1 model. That build differs only through ~1e-6 float noise
+in the Presto features, so this comparison also contains the noise of retraining Stage 1.
 
 On the same support draws, the frozen model *before* the peak rule was added beats the baseline in 9/10 trials at n = 5 and in 10/10 at every other n (see `results/R_test_paired.json`). The peak rule only changes n ≥ 50, where it improved the dev half in 10/10 paired draws. Self-training: removing it from the final A+C model cost 0.011–0.020 at every n on the dev half (`results/R_dev_decisions.json`, "AC: noST").
 
-- **Full-city run.** `python run_all.py` uses the whole of Amsterdam, as the organisers will. It gives:
+- **Full-city run.** `python run_all.py` uses the whole of Amsterdam, as the organisers will (seed 42 + t for trial t,
+  from the raw parquet files, see section 5). It gives:
 
 | | Madrid (spatial CV, 5 folds) | n=5 | n=25 | n=50 | n=100 | n=200 | Avg |
 |---|---|---|---|---|---|---|---|
-| Ours, all Amsterdam, random labels | 0.641 ± 0.013 | 0.607 ± 0.018 | 0.668 ± 0.009 | 0.695 ± 0.009 | 0.722 ± 0.006 | 0.736 ± 0.004 | 0.686 |
+{{FULLROW}}
+| Ours, all Amsterdam, random labels, before smoothing | 0.641 ± 0.013 | 0.607 ± 0.018 | 0.668 ± 0.009 | 0.695 ± 0.009 | 0.722 ± 0.006 | 0.736 ± 0.004 | 0.686 |
 | Organisers' published baseline | – | 0.544 | 0.599 | 0.608 | 0.613 | 0.615 | 0.596 |
 
 These full-city numbers are slightly optimistic, because the hyper-parameters were chosen on half of these pixels. The test-half table above is the honest estimate.
@@ -124,7 +149,13 @@ These full-city numbers are slightly optimistic, because the hyper-parameters we
 |---|---|
 | `features.py` | Data cube from the organiser parquet files, group-A features, Presto embeddings, per-city z-score, dev/test split |
 | `stage1_madrid.py` | Trains and saves the Madrid LightGBM (+ spatial CV with `--cv`) |
-| `stage2_amsterdam.py` | `adapt(n, seed, selection, transductive, pool)` and `predict(...)`; CLI |
+| `stage2_amsterdam.py` | `adapt(n, seed, selection, transductive, pool, smooth, r, w)`, `predict(...)`, `smooth_scores(...)`; CLI |
 | `run_all.py` | End-to-end run → `outputs/results_*.md/json`, `outputs/f1_vs_log2n_*.png` |
-| `smoke.sh`, `smoke.log`, `full_run.log`, `outputs/`, `models/stage1_info.json` | The hub smoke test and full run (logs and result tables) |
+| `smoke.sh`, `smoke.log`, `models/stage1_info.json` | The hub smoke test (before smoothing) and the Stage 1 info |
+| `full_run.log`, `outputs/results_random_all.{md,json}`, `outputs/f1_vs_log2n_random_all.png` | The clean end-to-end run from the raw files (section 5) |
+| `../final/final2_run.py`, `../final/repro.py` | Dev verification + one test confirmation (FINAL2) and the reproducibility run |
 | `verify_presto.py` | Re-embeds 300 random pixels per city and compares with the cached embeddings (max abs diff ≈ 1e-6) |
+
+## 5. Reproducibility
+
+{{REPRO}}

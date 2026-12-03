@@ -1,0 +1,4 @@
+Server-side originals: /home/participant-f1/.h4d/CH/M/{cv.py,ams.py,ams2.py,cv.pkl,ams_one.pkl,ams_ens.pkl,*.json,*.log}.
+Base64 transfer of the tarball was garbled, so the scripts were not copied byte-exact here; fetch from hub.
+Results (dev pool, Z from stage-1 challenger, incumbent adapt_v2 with peak rule, feats A+C):
+Madrid CV (5 folds) F1: lgb .6423, xgb .6448, cat .6374, et .6124, ens lgb+xgb .6456, ens lgb+xgb+cat .6449
