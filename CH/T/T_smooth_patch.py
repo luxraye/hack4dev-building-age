@@ -12,7 +12,7 @@ R and W are set from the dev sweep (see T_run.py / S_dev.json / S2_dev.json).
 import numpy as np
 from scipy.ndimage import convolve
 
-R_SMOOTH, W_SMOOTH = 2, 0.5          # 5x5 window, 50% neighbour weight (dev-chosen; update if S2 says otherwise)
+R_SMOOTH, W_SMOOTH = 2, 0.5          # 5x5 window, 50% neighbour weight (dev: plateau r=2..4 at w=0.5, all +0.020..+0.022)
 
 
 def log_softmax(S):
