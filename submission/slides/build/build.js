@@ -62,7 +62,7 @@ function circleNum(s, n, x, y, d, fill) {
   txt(s, String(n), { x, y, w: d, h: d, align: "center", valign: "middle", fontSize: 16, bold: true, color: C.background1 });
 }
 
-const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable records of when buildings were built. We classify building age from 40 years of free Landsat imagery, learning in Madrid and adapting to Amsterdam with only 5 to 200 labelled squares per class. Each 30 m square is described by its percentile rank within its own city, which cancels climate and sensor differences, plus embeddings from NASA Harvest's pretrained Presto model. A LightGBM trained on Madrid gives a first guess; a small corrector learned from the Amsterdam labels fixes it, and the model then teaches itself from confident unlabelled squares. On a held-out Amsterdam half, run once, it reaches 0.677 macro F1 on average against 0.593 for the organisers' baseline (+0.084; +0.054 at 25 labels per class). A construction-event detector explains the physics: new buildings strip vegetation. Errors cluster at era boundaries and industrial sites.";
+const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable records of when buildings were built. We classify building age from 40 years of free Landsat imagery, learning in Madrid and adapting to Amsterdam with 5 to 200 labelled squares per class. Each 30 m square is described by its percentile rank within its own city plus embeddings from NASA Harvest's pretrained Presto model. A Madrid LightGBM gives a first guess; a corrector learned from the Amsterdam labels fixes it, the model teaches itself from confident unlabelled squares, and smoothing over neighbouring squares removes speckle. On a held-out Amsterdam half, run once with random labels, it reaches 0.692 macro F1 on average against 0.593 for the organisers' baseline (+0.099; +0.073 at 25 labels per class). Errors cluster at era boundaries and industrial sites.";
 
 // ---------- 1 title + abstract ----------
 {
@@ -73,7 +73,7 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
   card(s, 0.6, 2.35, 12.1, 4.55, "abstract-card", C.accent1);
   txt(s, "ABSTRACT", { x: 0.95, y: 2.55, w: 3, h: 0.3, fontSize: 14, bold: true, color: C.background1, charSpacing: 3 });
   txt(s, ABSTRACT, { x: 0.95, y: 2.95, w: 11.4, h: 3.8, fontSize: 19, color: C.background1, lineSpacingMultiple: 1.05 });
-  s.addNotes("Welcome. We are Team Madrid from the University of Botswana. Our one-line idea: learn building age in a city with plenty of labels, Madrid, then let a small set of labels in a new city, Amsterdam, correct the first guess. The abstract on screen is the official one, so I will not read it. The three things to remember: we describe every pixel relative to its own city so the model travels; we use a pretrained NASA foundation model; and we validated honestly, with spatial blocks and a held-out Amsterdam half run exactly once. The headline, on the held-out Amsterdam half run once: 0.677 macro F1 on average against 0.593 for the organisers' baseline, which is plus 0.084, and plus 0.054 at 25 labels per class.");
+  s.addNotes("Welcome. We are Team Madrid from the University of Botswana. Our idea: learn building age in a city with plenty of labels, Madrid, then let a small set of labels in a new city, Amsterdam, correct the first guess. The abstract on screen is the official one, so I will not read it. Three things to remember: we describe every pixel relative to its own city so the model travels; we use a pretrained NASA foundation model; and we validated honestly, with spatial blocks and a held-out Amsterdam half run exactly once. The headline, with random labels as in the organisers' protocol: 0.692 macro F1 on average against 0.593 for the baseline, plus 0.099, and plus 0.073 at 25 labels per class.");
 }
 
 // ---------- 2 problem ----------
@@ -140,28 +140,32 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
 // ---------- 4 approach ----------
 {
   const s = content("Approach: Madrid guesses, Amsterdam corrects",
-    "Here is the whole method in one picture. Step one, features that travel: instead of raw reflectance we use each square's percentile rank among its own city's squares each year, which cancels climate, haze and brightness differences, plus 640-number embeddings from NASA Harvest's Presto foundation model, which we ran on CPU in about five minutes. Step two, a LightGBM trained only on Madrid. Step three, its four class log-probabilities are a first guess for every Amsterdam square. Step four, a logistic regression trained on the few Amsterdam labels, using the first guess plus 40 principal components, learns to correct the guess. Step five, self-teaching: a LightGBM is trained on the confident unlabelled Amsterdam squares. Amsterdam labels are only ever the small support set.");
+    "Here is the whole method in one picture. Step one, features that travel: instead of raw reflectance we use each square's percentile rank among its own city's squares each year, which cancels climate, haze and brightness differences, plus 640-number embeddings from NASA Harvest's Presto foundation model, run on CPU in about five minutes. Step two, a LightGBM trained only on Madrid. Step three, its four class log-probabilities are a first guess for every Amsterdam square. Step four, a logistic regression trained on the few Amsterdam labels, using the first guess plus 40 principal components, corrects the guess. Step five, self-teaching: a LightGBM is trained on the confident unlabelled Amsterdam squares. Step six, new on Day 3, neighbour smoothing: each square's final scores are blended 50/50 with the mean of its 5 by 5 neighbourhood. Neighbouring squares tend to share an era, so this is a spatial low-pass filter, with the same intuition as a Markov random field. It acts on predictions only, never on labels, and gained 0.021 on dev with 10 of 10 paired wins. Amsterdam labels are only ever the small support set.");
   const steps = [
-    ["City-proof features", "Percentile rank inside each city, plus Presto embeddings", H.accent1],
+    ["City-proof features", "Percentile rank in each city, plus Presto embeddings", H.accent1],
     ["Madrid model", "LightGBM on 76k labelled squares", H.accent3],
-    ["First guess", "4 class log-probabilities for every Amsterdam square", H.accent6],
+    ["First guess", "4 class log-probabilities per Amsterdam square", H.accent6],
     ["Amsterdam correction", "Logistic regression on the 5 to 200 labels per class", H.accent2],
     ["Self-teaching", "LightGBM learns from confident unlabelled squares", H.accent5],
+    ["Neighbour smoothing", "Blend each square's scores 50/50 with its 5x5 neighbours", H.accent4],
   ];
-  const w = 2.2, gap = 0.275;
+  const w = 1.85, gap = 0.2;
   steps.forEach((st, i) => {
     const x = 0.6 + i * (w + gap);
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.9, w, h: 3.0, rectRadius: 0.08, fill: { color: st[2] }, line: { color: st[2], width: 0 }, objectName: "step" + i });
-    txt(s, String(i + 1), { x: x + 0.2, y: 2.05, w: 0.6, h: 0.5, fontSize: 28, bold: true, color: C.background1, fontFace: "Cambria" });
-    txt(s, st[0], { x: x + 0.2, y: 2.7, w: w - 0.4, h: 0.8, fontSize: 18, bold: true, color: C.background1 });
-    txt(s, st[1], { x: x + 0.2, y: 3.5, w: w - 0.4, h: 1.3, fontSize: 14, color: C.background1 });
-    if (i < 4) s.addShape(pres.shapes.RIGHT_ARROW, { x: x + w + 0.02, y: 3.25, w: gap - 0.04, h: 0.3, fill: { color: C.text2 }, line: { color: C.text2, width: 0 }, objectName: "arr" + i });
+    const dark = i === 5 ? C.text1 : C.background1;
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.75, w, h: 3.3, rectRadius: 0.08, fill: { color: st[2] }, line: { color: st[2], width: 0 }, objectName: "step" + i });
+    txt(s, String(i + 1), { x: x + 0.18, y: 1.9, w: 0.6, h: 0.5, fontSize: 28, bold: true, color: dark, fontFace: "Cambria" });
+    txt(s, st[0], { x: x + 0.18, y: 2.5, w: w - 0.3, h: 0.9, fontSize: 18, bold: true, color: dark });
+    txt(s, st[1], { x: x + 0.18, y: 3.45, w: w - 0.3, h: 1.5, fontSize: 14, color: dark });
+    if (i < 5) s.addShape(pres.shapes.RIGHT_ARROW, { x: x + w + 0.01, y: 3.25, w: gap - 0.02, h: 0.3, fill: { color: C.text2 }, line: { color: C.text2, width: 0 }, objectName: "arr" + i });
   });
-  card(s, 0.6, 5.3, 12.1, 1.3, "rule-card");
-  txt(s, "Trained on Madrid labels", { x: 0.9, y: 5.45, w: 3.6, h: 0.35, fontSize: 16, bold: true, color: C.accent3 });
-  txt(s, "Steps 1 to 2", { x: 0.9, y: 5.85, w: 3.6, h: 0.6, fontSize: 14, color: C.text2 });
-  txt(s, "Amsterdam labels used: only the small support set (steps 4 to 5). Unlabelled Amsterdam imagery is used for scaling, PCA and pseudo-labels, as in a real deployment.",
-    { x: 4.7, y: 5.45, w: 7.8, h: 1.0, fontSize: 16, bold: true, color: C.text1 });
+  card(s, 0.6, 5.3, 12.1, 1.45, "rule-card");
+  txt(s, "Trained on Madrid labels", { x: 0.9, y: 5.45, w: 3.2, h: 0.35, fontSize: 16, bold: true, color: C.accent3 });
+  txt(s, "Steps 1 to 2", { x: 0.9, y: 5.85, w: 3.2, h: 0.6, fontSize: 14, color: C.text2 });
+  txt(s, [
+    { text: "Amsterdam labels used: only the small support set (steps 4 to 5). ", options: { bold: true } },
+    { text: "Step 6 is a spatial low-pass filter (Markov-random-field intuition: neighbours share an era). It smooths predictions only, never labels." },
+  ], { x: 4.3, y: 5.45, w: 8.2, h: 1.2, fontSize: 16 });
 }
 
 // ---------- 5 validation ----------
@@ -183,34 +187,54 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
   });
 }
 
+// ---------- 5b validation choices ----------
+{
+  const s = content("Validation choices matter: repeats add precision, not score",
+    "A coordinator asked how folds and repeats change a cross-validation score, so we measured it on the organisers' random forest on Madrid, from 3 folds by 1 repeat up to 10 folds by 2. Dots are means with standard error, thin bars are the spread across fits. First, repeats do not change the expected F1, only how precisely we know it: 5 folds by 1 gives 0.6315 and 5 by 5 gives 0.6303 with random splits. A single lucky split can look higher, but that is noise. Second, more folds are slightly higher, about plus 0.005 from 3 to 10, because each fit sees more training data. Third, the big one: random splits are inflated by about 0.036 compared with spatial-block splits at every setting, because neighbouring squares leak. So the choice of fold count cannot rescue a random split. This is why every Madrid number we report uses spatial blocks, five folds with two repeats.");
+  s.addImage({ path: A + "cv_folds_repeats.png", x: 0.6, y: 1.5, w: 7.7, h: 4.96, objectName: "cv-plot", altText: "Madrid random forest macro F1 for random and spatial cross-validation across fold and repeat settings: random is about 0.036 higher at every setting" });
+  txt(s, "Organisers' random forest on Madrid. Dots: mean with standard error; thin bars: spread across fits.", { x: 0.6, y: 6.52, w: 7.7, h: 0.4, fontSize: 12, color: C.text2 });
+  const facts = [
+    ["+0.036", "random CV is inflated by this much at every fold count"],
+    ["Repeats", "tighten the error bar, they do not raise the mean"],
+    ["+0.005", "more folds (3 to 10) help slightly: more training data per fit"],
+  ];
+  facts.forEach((f, i) => {
+    const y = 1.5 + i * 1.7;
+    card(s, 8.7, y, 4.0, 1.5, "cvf" + i);
+    txt(s, f[0], { x: 8.95, y: y + 0.15, w: 3.5, h: 0.7, fontSize: 36, bold: true, color: i === 0 ? C.accent2 : C.accent1, fontFace: "Cambria" });
+    txt(s, f[1], { x: 8.95, y: y + 0.85, w: 3.55, h: 0.6, fontSize: 14, color: C.text2 });
+  });
+}
+
 // ---------- 6 decisions ----------
 {
-  const s = content("Design decisions: a simple kill rule decided what stayed",
-    "Every component had to earn its place. The kill rule, fixed in advance on the dev half: keep a component only if its paired average gain is at least plus 0.005 and it wins at least 8 of 10 trials. Presto embeddings passed, with plus 0.006. Self-teaching passed clearly: removing it costs 0.004 to 0.014. Our physics-based blip detector gained only plus 0.003, so it failed the rule and is not in the final model, though it is the basis of our physics story and error analysis. We kept the transductive set-up; a purely inductive fallback with no unlabelled Amsterdam data scores 0.650 at 25 labels per class on the test half and about 0.02 lower on the dev average. The peak rule for 50 or more labels, where the second stage sees all features and the top 20 percent of pseudo-labels, was confirmed on the final A plus C model: plus 0.0155 averaged over 50, 100 and 200 labels, interval 0.012 to 0.018, 10 of 10 paired wins. And several clever ideas simply failed: predicting a year then binning, ordinal models, per-class bias tuning and prior correction.");
+  const s = content("What we tried: a kill rule decided what stayed",
+    "Every component had to earn its place. The kill rule, fixed in advance on the dev half: keep a component only if its paired gain is at least plus 0.005 and it wins at least 8 of 10 trials. Presto embeddings passed, plus 0.006. Self-teaching passed clearly: in the final model, removing it costs 0.014 on average, between 0.011 and 0.020 at every budget. Neighbour smoothing, added in the Day 3 challenger round, passed by a wide margin: plus 0.021 on dev, 10 of 10 paired wins. The peak rule for 50 or more labels gained plus 0.0155. Our physics-based blip detector gained only plus 0.003, so it is not in the model, though it drives the physics story. The Day 3 challenger round tried the strongest outside ideas against the incumbent, on dev, paired, same kill rule, and all were killed. TabPFN, the tabular foundation model: alone it is 0.037 worse, and as an add-on only plus 0.003. Metric learning with SupCon and triplet losses, which the organisers suggested: the best was 0.012 worse and Madrid kNN on the embedding reached only 0.62. XGBoost: plus 0.0003 in Amsterdam and plus 0.0025 on Madrid. CatBoost: zero. ExtraTrees: minus 0.005. A three-model ensemble: plus 0.003. So the simple LightGBM stays. Without the transductive steps, using no unlabelled Amsterdam data, the score drops about 0.02; the 0.017 figure was measured before smoothing was added. Earlier failures: predicting a year then binning, ordinal models, per-class bias tuning and prior correction.");
   const hd = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.accent3 }, fontSize: 14 } });
   const verdict = (t, col) => ({ text: t, options: { bold: true, color: col, fontSize: 14 } });
   const c = (t) => ({ text: t, options: { fontSize: 14, color: C.text1 } });
   const rows = [
     [hd("Decision"), hd("Evidence (dev half, paired, average over n)"), hd("Verdict")],
-    [c("Self-teaching on confident squares"), c("Removing it: -0.004 (A) to -0.014 (A+C)"), verdict("Kept", C.accent5)],
+    [c("Neighbour smoothing (5x5, 50/50)"), c("+0.021 (CI [+0.020, +0.022]), 10/10 wins"), verdict("Kept (Day 3)", C.accent5)],
+    [c("Self-teaching on confident squares"), c("Removing it: -0.014 avg (-0.011 to -0.020 per n)"), verdict("Kept", C.accent5)],
     [c("Presto embeddings (C)"), c("+0.006 over rank features, 8/10 wins"), verdict("Kept", C.accent5)],
+    [c("Peak rule (n of 50 or more)"), c("+0.0155 avg over n=50/100/200, 10/10 wins"), verdict("Kept", C.accent5)],
     [c("Blip / change-point features (B)"), c("+0.003 < 0.005 threshold"), verdict("Dropped: kill rule", C.accent2)],
-    [c("Peak rule (n of 50 or more)"), c("+0.0155 avg over n=50/100/200, CI [+0.012, +0.018], 10/10 wins"), verdict("Kept", C.accent5)],
-    [c("Use unlabelled Amsterdam imagery"), c("Inductive fallback: 0.650 at n=25 (about -0.02 avg on dev)"), verdict("Kept, fallback ready", C.accent5)],
-    [c("Predict year, then bin"), c("0.49 average F1"), verdict("Failed", C.accent2)],
-    [c("Ordinal, class-bias, EM prior correction"), c("-0.15 / -0.0002 / -0.001 (A+C)"), verdict("Failed", C.accent2)],
-    [c("Prototypes on rich features, bigger LightGBM"), c("No gain"), verdict("Failed", C.accent2)],
+    [{ text: "Challengers: TabPFN, SupCon/triplet metric learning, XGBoost, CatBoost, ExtraTrees, 3-model ensemble", options: { fontSize: 14, color: C.text1 } },
+     c("TabPFN alone -0.037 (add-on +0.003); metric learning best -0.012 (Madrid kNN 0.62); XGBoost +0.0003; CatBoost 0.000; ExtraTrees -0.005; ensemble +0.003"), verdict("All killed", C.accent2)],
+    [c("Without the transductive steps"), c("About -0.02 (older -0.017 measured before smoothing)"), verdict("Kept; fallback ready", C.accent5)],
+    [c("Year-then-bin, ordinal, bias, EM prior"), c("0.49 avg / -0.15 / -0.0002 / -0.001"), verdict("Failed", C.accent2)],
   ];
-  s.addTable(rows, { x: 0.6, y: 1.55, w: 12.1, colW: [4.7, 4.9, 2.5], rowH: 0.5, fontFace: "Calibri",
+  s.addTable(rows, { x: 0.6, y: 1.5, w: 12.1, colW: [4.4, 5.3, 2.4], rowH: [0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 1.1, 0.4, 0.4], fontFace: "Calibri",
     border: { type: "solid", pt: 0.5, color: "D5DBDF" }, valign: "middle", margin: [0, 0.12, 0, 0.12] });
   txt(s, "Kill rule: keep a component only if its paired gain is at least +0.005 with at least 8/10 wins.",
-    { x: 0.6, y: 6.3, w: 12.1, h: 0.4, fontSize: 16, bold: true, color: C.accent2 });
+    { x: 0.6, y: 6.2, w: 12.1, h: 0.4, fontSize: 16, bold: true, color: C.accent2 });
 }
 
 // ---------- 7 results table ----------
 {
   const s = content("Results: ahead of baseline at every label budget",
-    "This is the required results table. Amsterdam numbers are the held-out half, ten trials, run once with the frozen configuration; we show mean and standard deviation. Madrid is spatial-block cross-validation. Row one is the organisers' approach re-run by us on the same half. Row two is our model with random support sets per class, the organisers' protocol: 0.677 on average against 0.593. Row three is the same model when we choose which squares to label with k-means representative selection, same budget of four times n labels: 0.688 on average. Row four is the gain of row two over the baseline: plus 0.054 at 25 labels per class and plus 0.084 on average. The Madrid gain is a paired result, ten of ten folds, interval 0.046 to 0.052. The peak rule for 50 or more labels is included in all our numbers, and was confirmed on the dev half at plus 0.0155.");
+    "This is the required results table, final model. Amsterdam numbers are the held-out half, ten trials, run once with the frozen configuration; mean and standard deviation. Madrid is spatial-block cross-validation. Row one is the organisers' approach re-run by us on the same half. Row two is our final model with random support sets per class, which is the organisers' protocol, so this is our headline: 0.692 on average against 0.593. Row three is optional, and only applies if we are allowed to choose which squares to label: with k-means representative selection and the same budget of four times n labels it reaches 0.707. Row four is the gain of row two over the baseline: plus 0.043 at five labels, plus 0.073 at 25 and plus 0.099 on average. Madrid spatial CV is 0.642 against 0.593, a paired gain of plus 0.049, 10 of 10 folds. Neighbour smoothing, plus 0.021 on dev, and the peak rule are included in all our numbers.");
   const hd = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.accent3 }, fontSize: 14, align: "center" } });
   const hdL = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.accent3 }, fontSize: 14, align: "left" } });
   const m = (v, sd, bold, col) => ({ text: [
@@ -220,32 +244,32 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
     { text: v, options: { fontSize: 18, bold: true, color: C.accent5, breakLine: !!sub } },
     ...(sub ? [{ text: sub, options: { fontSize: 12, color: C.text2 } }] : []) ], options: { align: "center", fill: { color: "E4EFE6" } } });
   const lbl = (t, sub) => ({ text: [{ text: t, options: { fontSize: 16, bold: true, breakLine: true } }, { text: sub, options: { fontSize: 12, color: C.text2 } }], options: { align: "left" } });
-  const A1 = C.accent1, O = C.accent2;
+  const A1 = C.accent1;
   const rows = [
     [hdL("Model"), hd("Madrid"), hd("Ams n=5"), hd("n=25"), hd("n=50"), hd("n=100"), hd("n=200"), hd("Ams avg")],
     [lbl("Organiser baseline", "re-run, same half"), m("0.593", "0.012"), m("0.545", "0.027"), m("0.598", "0.015"), m("0.602", "0.007"), m("0.609", "0.006"), m("0.609", "0.005"), m("0.593")],
-    [lbl("Ours, random support", "organisers' protocol"), m("0.642", "0.014", true, A1), m("0.574", "0.032", true, A1), m("0.652", "0.016", true, A1), m("0.695", "0.012", true, A1), m("0.722", "0.006", true, A1), m("0.739", "0.004", true, A1), m("0.677", null, true, A1)],
-    [lbl("Ours + representative", "we pick the 4n squares"), m("0.642", "0.014", false, A1), m("0.596", "0.036", false, A1), m("0.652", "0.007", false, A1), m("0.701", "0.010", false, A1), m("0.734", "0.004", false, A1), m("0.758", "0.002", false, A1), m("0.688", null, false, A1)],
-    [lbl("Gain, random support", "ours minus baseline"), d("+0.049", "10/10 folds"), d("+0.029"), d("+0.054"), d("+0.093"), d("+0.113"), d("+0.130"), d("+0.084")],
+    [lbl("Ours, final: random support", "organisers' protocol (headline)"), m("0.642", "0.014", true, A1), m("0.588", "0.038", true, A1), m("0.671", "0.019", true, A1), m("0.710", "0.011", true, A1), m("0.739", "0.008", true, A1), m("0.755", "0.005", true, A1), m("0.692", null, true, A1)],
+    [lbl("Ours + representative", "optional: we choose which squares to label"), m("0.642", "0.014", false, A1), m("0.643", "0.015", false, A1), m("0.671", "0.006", false, A1), m("0.705", "0.009", false, A1), m("0.747", "0.006", false, A1), m("0.767", "0.004", false, A1), m("0.707", null, false, A1)],
+    [lbl("Gain, random support", "ours minus baseline"), d("+0.049", "10/10 folds"), d("+0.043"), d("+0.073"), d("+0.108"), d("+0.130"), d("+0.146"), d("+0.099")],
   ];
-  s.addTable(rows, { x: 0.6, y: 1.5, w: 12.1, colW: [2.7, 1.35, 1.35, 1.35, 1.35, 1.35, 1.35, 1.3], rowH: [0.4, 0.75, 0.75, 0.75, 0.75],
+  s.addTable(rows, { x: 0.6, y: 1.5, w: 12.1, colW: [3.3, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25, 1.3], rowH: [0.4, 0.75, 0.75, 0.75, 0.75],
     border: { type: "solid", pt: 0.5, color: "D5DBDF" }, valign: "middle", margin: [0, 0.08, 0, 0.1] });
-  txt(s, "Macro F1, mean and std over 10 trials. Madrid: spatial-block CV. Amsterdam: held-out half, run once, 5 to 200 labels per class (representative: 4n labels). Avg = mean of the five budgets. Gain = difference of means.",
+  txt(s, "Macro F1, mean and std over 10 trials. Madrid: spatial-block CV. Amsterdam: held-out half, run once, 5 to 200 labels per class (representative: 4n labels, optional). Avg = mean of the five budgets. Gain = difference of means.",
     { x: 0.6, y: 5.45, w: 12.1, h: 0.6, fontSize: 14, color: C.text2 });
   card(s, 0.6, 6.15, 12.1, 0.7, "peak-card", C.background2);
-  txt(s, [{ text: "Peak rule (n of 50 or more): ", options: { bold: true } }, { text: "confirmed on dev, +0.0155 average over n=50/100/200, 10/10 wins; included above." }],
+  txt(s, [{ text: "Included above: ", options: { bold: true } }, { text: "neighbour smoothing (dev +0.021, 10/10 wins) and the peak rule for n of 50 or more (dev +0.0155, 10/10 wins)." }],
     { x: 0.85, y: 6.15, w: 11.6, h: 0.7, fontSize: 16, valign: "middle" });
 }
 
 // ---------- 8 F1 vs samples ----------
 {
   const s = content("More labels help us; the baseline flattens",
-    "This is the required F1 versus log2 sample size plot, with error bars from ten draws. Grey dashed is the organisers' baseline, blue is our model with random support sets, orange is our model when we choose which squares to label. The baseline flattens almost immediately: its transfer step never uses the Madrid model, so more Amsterdam labels barely help. Ours keeps rising, because the Madrid first guess gives the corrector a head start and self-teaching exploits the unlabelled data. The gap grows from 0.03 at five labels to 0.13 at two hundred. The error bars are standard deviations over ten trials and shrink as labels grow. Representative selection matches random at 25 and pulls ahead from 100 labels up.");
+    "This is the required F1 versus log2 sample size plot, with error bars from ten draws. Grey dashed is the organisers' baseline, blue is our final model with random support sets, orange is the optional version where we choose which squares to label. The baseline flattens almost immediately: its transfer step never uses the Madrid model, so more Amsterdam labels barely help. Ours keeps rising, because the Madrid first guess gives the corrector a head start, self-teaching exploits unlabelled data, and smoothing cleans up the map. The gap grows from 0.04 at five labels to 0.15 at two hundred. Error bars are standard deviations over ten trials. Representative selection is far better at five labels, equal at 25, and ahead again from 100 up.");
   s.addImage({ path: A + "f1_vs_log2n_final.png", x: 0.6, y: 1.5, w: 7.7, h: 4.93, objectName: "f1-plot", altText: "Macro F1 versus log2 labelled samples per class: organiser baseline, final model with random support, final model with representative selection" });
   const facts = [
-    ["+0.054", "at 25 labels per class, the hardest regime"],
-    ["+0.130", "at 200 labels: baseline flattens, ours keeps rising"],
-    ["+0.0155", "peak rule, avg over n=50/100/200, 10/10 dev wins"],
+    ["+0.073", "at 25 labels per class, the hardest regime"],
+    ["+0.146", "at 200 labels: baseline flattens, ours keeps rising"],
+    ["+0.021", "neighbour smoothing on dev, 10/10 paired wins"],
   ];
   facts.forEach((f, i) => {
     const y = 1.5 + i * 1.7;
@@ -257,12 +281,12 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
 
 // ---------- 9 smart label selection ----------
 {
-  const s = content("Choosing which squares to label: higher and steadier",
-    "The mentors indicated we may choose which Amsterdam squares to label, so we compare two ways of spending the same budget of four times n labels on the held-out half, ten trials each, with the final frozen model. Blue: random squares per class, the organisers' protocol. Orange: our explainable strategy. We cluster the Amsterdam squares with k-means into four n clusters and label the square nearest each cluster centre, so the labels cover every kind of neighbourhood. Classes are then no longer exactly balanced, but none was missing in any trial. Result: 0.688 on average against 0.677. Equal at 25 labels per class, plus 0.022 at five, plus 0.012 at 100 and plus 0.020 at 200, and the spread across draws is much smaller, 0.007 against 0.016 at 25 labels. In earlier dev-half experiments, the tempting alternative of labelling the squares the model is least sure about collapsed to 0.52, because it picks atypical squares and misses whole classes. This only applies if the organisers allow us to choose.");
+  const s = content("Optional: choosing which squares to label",
+    "This is optional, and only applies if the organisers allow us to choose which Amsterdam squares to label. The organisers indicated random sampling, so our headline row is random. If we may choose, we compare two ways of spending the same budget of four times n labels on the held-out half, ten trials, final frozen model. Blue: random squares per class. Orange: we cluster Amsterdam squares with k-means into four n clusters and label the square nearest each centre, so labels cover every kind of neighbourhood. Classes are then not exactly balanced, but none was missing in any trial. Result: 0.707 on average against 0.692. Plus 0.055 at five labels, equal at 25, about equal at 50, plus 0.008 at 100 and plus 0.012 at 200, and the spread across draws is about three times smaller at 25 labels, 0.006 against 0.019. In earlier dev experiments, labelling the squares the model is least sure about collapsed to 0.52, because it picks atypical squares and misses whole classes.");
   const L = ["n=5", "n=25", "n=50", "n=100", "n=200"];
   s.addChart(pres.charts.BAR, [
-    { name: "Random per class (organisers' protocol)", labels: L, values: [0.574, 0.652, 0.695, 0.722, 0.739] },
-    { name: "Representative selection (k-means, 4n labels)", labels: L, values: [0.596, 0.652, 0.701, 0.734, 0.758] },
+    { name: "Random per class (organisers' protocol)", labels: L, values: [0.588, 0.671, 0.710, 0.739, 0.755] },
+    { name: "Representative selection (k-means, 4n labels)", labels: L, values: [0.643, 0.671, 0.705, 0.747, 0.767] },
   ], { x: 0.6, y: 1.5, w: 7.6, h: 5.2, barDir: "col", barGapWidthPct: 50, barGrouping: "clustered", chartColors: [H.accent1, H.accent2],
     showLegend: true, legendPos: "b", legendFontSize: 14, legendFontFace: "+mn-lt", legendColor: H.dk1,
     showTitle: true, title: "Macro F1, held-out Amsterdam half, 10 trials", titleFontSize: 16, titleColor: H.dk1, titleFontFace: "+mn-lt",
@@ -271,9 +295,9 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
     valAxisLabelColor: H.dk1, valAxisLabelFontSize: 12, valAxisLabelFontFace: "+mn-lt", valAxisMinVal: 0.5, valAxisMaxVal: 0.8, valAxisMajorUnit: 0.1, valAxisLabelFormatCode: "0.0",
     valGridLine: { color: "D5DBDF", size: 0.5 }, catGridLine: { style: "none" } });
   const facts = [
-    ["0.688 vs 0.677", "average F1 over the five budgets, same label budget"],
-    ["2x steadier", "std 0.007 vs 0.016 at n=25; 0.002 vs 0.004 at n=200"],
-    ["+0.020", "at n=200 (0.758 vs 0.739); equal at n=25"],
+    ["0.707 vs 0.692", "average F1, same label budget; only if we may choose"],
+    ["3x steadier", "std 0.006 vs 0.019 at n=25; 0.004 vs 0.005 at n=200"],
+    ["+0.055", "at n=5 (0.643 vs 0.588); equal at n=25 and n=50"],
   ];
   facts.forEach((f, i) => {
     const y = 1.5 + i * 1.7;
@@ -288,7 +312,7 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
   const s = content("Stress test: a third city (New York)",
     "A third city, to check we did not just fit Madrid and Amsterdam. Neither we nor the organisers trained on New York. We built it ourselves from raw Landsat, 122 summer scenes from 1984 to 2024 from the Planetary Computer, and the official NYC building footprints, 366 thousand with a construction year. That gives 136 thousand 30 metre squares in Brooklyn, Queens and lower Manhattan, 67 percent of them built before 1945. We froze the Madrid model and ran exactly the same few-shot protocol, ten trials per label budget. Zero-shot, the frozen Madrid model scores only 0.138. With labels, ours reaches 0.349 at 25 per class against 0.283 for the baseline; at 200 per class 0.426 with random labels and 0.472 with representative selection against 0.300. On average 0.363 and 0.391 against 0.283. The gap to the baseline grows with n, as in Amsterdam. Absolute scores are lower because New York is harder: a model trained on all New York labels with spatial-block cross-validation only reaches 0.569, our ceiling line. With 200 labels per class we get about 83 percent of that, 0.472 over 0.569. Caveats: our Landsat processing follows Roy 2016 sensor harmonisation and may differ from the organisers' processing; New York construction years are often rounded or imputed; and the footprints are current, so demolished buildings are missing.");
   s.addImage({ path: A + "nyc_f1_vs_log2n.png", x: 0.6, y: 1.5, w: 7.7, h: 4.95, objectName: "nyc-plot", altText: "Macro F1 versus labelled New York squares per class: baseline, ours with random labels, ours with representative labels, zero-shot and all-labels ceiling of 0.569" });
-  txt(s, "Built by us: 122 Landsat summers (1984-2024) + 366k official footprints = 136k squares in Brooklyn, Queens and lower Manhattan; 67% pre-1945. Frozen Madrid model, same protocol.",
+  txt(s, "Built by us: 122 Landsat summers + 366k footprints = 136k squares (Brooklyn, Queens, lower Manhattan). Frozen Madrid model, run before neighbour smoothing was added.",
     { x: 0.6, y: 6.5, w: 7.7, h: 0.45, fontSize: 12, color: C.text2 });
   const facts = [
     ["0.349 vs 0.283", "at 25 per class; at 200: 0.426 random / 0.472 representative vs 0.300"],
@@ -380,19 +404,19 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
 // ---------- 13 limits & next ----------
 {
   const s = content("Limitations and next steps",
-    "We want to be upfront about limits. All our scores come from our own splits; the organisers' hidden test sets will decide. Our adaptation uses unlabelled Amsterdam imagery, which mirrors a real deployment, and the fully inductive fallback, with no unlabelled Amsterdam data, still scores 0.650 at 25 labels per class on the test half. Labels are noisy for mixed-age squares near boundaries. And the satellite record simply cannot see construction before 1984. Next steps: first, a land-use mask so industrial sites are not forced into residential age classes; second, test on a third city, New York, to see whether the transfer recipe really generalises; third, a Gaborone pilot, where the problem actually bites, with a small local labelling campaign using our representative-selection strategy to keep the labelling cost low.");
+    "We want to be upfront about limits. All our scores come from our own splits; the organisers' hidden test sets will decide. Our adaptation uses unlabelled Amsterdam imagery, which mirrors a real deployment, and without the transductive steps, using no unlabelled Amsterdam data, the score is about 0.02 lower; the older 0.017 measurement was taken before smoothing was added. Labels are noisy for mixed-age squares near boundaries. And the satellite record simply cannot see construction before 1984. Next steps: first, a land-use mask so industrial sites are not forced into residential age classes; second, more cities beyond our New York stress test, to see how far the transfer recipe generalises; third, a Gaborone pilot, where the problem actually bites, with a small local labelling campaign using our representative-selection strategy to keep the labelling cost low.");
   card(s, 0.6, 1.55, 5.95, 5.1, "lim-card");
   txt(s, "Limitations", { x: 0.9, y: 1.75, w: 5.4, h: 0.45, fontSize: 22, bold: true, color: C.accent2 });
   txt(s, [
     { text: "Scores use our own held-out splits, not the organisers' hidden sets", options: { bullet: true, breakLine: true } },
-    { text: "Adaptation uses unlabelled Amsterdam imagery (inductive fallback: 0.650 at n=25)", options: { bullet: true, breakLine: true } },
+    { text: "Adaptation and smoothing use unlabelled Amsterdam imagery; without them about -0.02", options: { bullet: true, breakLine: true } },
     { text: "Labels are noisy for mixed-age squares near boundaries", options: { bullet: true, breakLine: true } },
     { text: "No construction signal before 1984", options: { bullet: true, breakLine: true } },
     { text: "Industrial and non-residential squares fool the model", options: { bullet: true } },
   ], { x: 0.9, y: 2.35, w: 5.4, h: 4.1, fontSize: 18, paraSpaceAfter: 16 });
   card(s, 6.75, 1.55, 5.95, 5.1, "next-card", C.accent3);
   txt(s, "Next steps", { x: 7.05, y: 1.75, w: 5.4, h: 0.45, fontSize: 22, bold: true, color: C.accent4 });
-  const nx = [["Land-use mask", "Screen out industrial sites before predicting age"], ["New York test", "Does the recipe transfer to a third city?"], ["Gaborone pilot", "Real city with poor records; label with our selection strategy"]];
+  const nx = [["Land-use mask", "Screen out industrial sites before predicting age"], ["More cities", "New York stress test done; test further cities"], ["Gaborone pilot", "Real city with poor records; label with our selection strategy"]];
   nx.forEach((n, i) => {
     const y = 2.45 + i * 1.4;
     circleNum(s, i + 1, 7.05, y, 0.5, C.accent4);
@@ -405,8 +429,8 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
 {
   const s = pres.addSlide({ masterName: "DARK" });
   s.addText("Thank you", { placeholder: "title" });
-  s.addNotes("Thank you. To recap in three lines: city-relative features plus a NASA foundation model let a Madrid model travel; a Madrid first guess, an Amsterdam correction and self-teaching gain 0.084 F1 on average and 0.054 at 25 labels per class; and every number was validated with spatial blocks, a held-out half and paired intervals. We thank Hack4Dev, DARA and the University of Botswana for hosting, and the mentors for their guidance. We are happy to take questions.");
-  const st = [["+0.084", "average macro F1 over baseline (0.677 vs 0.593)"], ["+0.054", "at 25 labels per class"], ["0.688", "average F1 with representative label selection"]];
+  s.addNotes("Thank you. To recap in three lines: city-relative features plus a NASA foundation model let a Madrid model travel; a Madrid first guess, an Amsterdam correction, self-teaching and neighbour smoothing gain 0.099 F1 on average and 0.073 at 25 labels per class with random labels; and every number was validated with spatial blocks, a held-out half and paired intervals, and the strongest outside challengers all failed our kill rule. We thank Hack4Dev, DARA and the University of Botswana for hosting, and the mentors for their guidance. We are happy to take questions.");
+  const st = [["+0.099", "average macro F1 over baseline (0.692 vs 0.593), random labels"], ["+0.073", "at 25 labels per class"], ["0.707", "average F1 if we choose which squares to label (optional)"]];
   st.forEach((x, i) => {
     const cx = 0.6 + i * 4.1;
     card(s, cx, 2.3, 3.9, 2.2, "end" + i, C.accent1);

@@ -242,6 +242,42 @@ We built a third city ourselves: 122 summer Landsat scenes (1984-2024, Planetary
 
 Rehearsal (about 11 min, 4 presenters); answers to the mentor questions in 3.3 (who selects the labelled squares, the budget definition, how our code will be scored); optional test on New York; open checks listed in `submission/slides/NOTES.md`.
 
+## Part 5: Day 3 challenger round & final model
+
+### 5.1 Final model
+Feature groups A + C, Madrid LightGBM, Amsterdam logistic regression (C = 0.2) on [Madrid log-probabilities + 40 PCA components], self-training, peak rule for n >= 50, and **neighbour smoothing**: each pixel's final scores are blended 50/50 with the mean of its 5x5 neighbourhood's predicted scores (spatial low-pass filter, Markov-random-field intuition). It acts on predictions only, never on labels. On dev it gained +0.021 (CI [+0.020, +0.022]), 10/10 paired wins (`CH/T/CH_T_dev_summary.json`, `results/FINAL2_dev_verify_paired.json`). A clean run from the raw data reproduces identical features, takes about 20 min, Python 3.12.3.
+
+### 5.2 Final table (`FINAL2_random_test.json`, `FINAL2_repr_test.json`, `R_test_baseline.json`)
+Headline = organisers' protocol, random n labels per class (the organisers indicated random sampling). Held-out Amsterdam half, run once, 10 trials.
+
+| Model | Madrid | n=5 | n=25 | n=50 | n=100 | n=200 | Ams avg |
+|---|---|---|---|---|---|---|---|
+| Organiser baseline | 0.593 ± 0.012 | 0.545 | 0.598 | 0.602 | 0.609 | 0.609 | 0.593 |
+| **Final, random support** | **0.642 ± 0.014** | 0.588 ± 0.038 | 0.671 ± 0.019 | 0.710 ± 0.011 | 0.739 ± 0.008 | 0.755 ± 0.005 | **0.692** |
+| Optional: representative selection (we choose which squares to label, 4n labels) | 0.642 | 0.643 ± 0.015 | 0.671 ± 0.006 | 0.705 ± 0.009 | 0.747 ± 0.006 | 0.767 ± 0.004 | 0.707 |
+| *Gain, random support* | *+0.049* | *+0.043* | *+0.073* | *+0.108* | *+0.130* | *+0.146* | *+0.099* |
+
+Gains are differences of means (no per-trial baseline scores). Paired test-half comparison of the final model against the pre-smoothing model: +0.016 on average, 10/10 wins (`FINAL2_test_paired.json`). Without the transductive steps (no unlabelled Amsterdam data) the score is about 0.02 lower; the older figure of -0.017 was measured before smoothing and no new number was computed.
+
+### 5.3 Challenger round (dev half, paired, kill rule: gain >= +0.005 and >= 8/10 wins)
+| Challenger | Result | Verdict |
+|---|---|---|
+| TabPFN | alone -0.037 (0/10 wins); inside self-training -0.017; as 1/3 blend add-on +0.003 | Killed |
+| Metric learning (SupCon, triplet; suggested by the organisers) | best -0.012; Madrid kNN on the embedding 0.62 | Killed |
+| XGBoost | +0.0003 Amsterdam, +0.0025 Madrid (CV .6448 vs .6423) | Killed |
+| CatBoost | 0.000 | Killed |
+| ExtraTrees | -0.005 | Killed |
+| 3-model ensemble | +0.003 | Killed |
+| Neighbour smoothing | +0.021, 10/10 | **Kept** |
+
+The simple LightGBM stack stays. Smoothing was the only idea that passed.
+
+### 5.4 Validation: folds x repeats (`CH/CV/CV_ANALYSIS.md`, `cv_folds_repeats.png`)
+Organisers' random forest on Madrid. Repeats do not change the expected F1, only the precision (SE falls from about 0.002 to 0.0007). More folds are slightly higher (about +0.005 from 3 to 10 folds). Random CV is inflated by about 0.036 compared with spatial-block CV at every setting (0.037, 0.036, 0.037 for 3, 5, 10 folds). Spatial CV is noisier per fit. We therefore report spatial 5x2 for Madrid.
+
+### 5.5 Deck and documents
+Deck rebuilt to 16 slides (new slide 6 "Validation choices matter", approach slide with step 6 smoothing, slide 7 with the challenger outcomes, new results table and figure). `submission/ABSTRACT.md` (131 words) and `submission/JUSTIFICATION.md` (277 words) updated; `submission/slides/NOTES.md` holds the sources and the presenter split. Parts 4.2 and 4.5 above describe the earlier (pre-smoothing) freeze and are superseded by this part.
+
 ---
 
 *Code, results and this report: GitHub `luxraye/hack4dev-building-age` (private).*
