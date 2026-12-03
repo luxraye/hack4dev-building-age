@@ -1,0 +1,35 @@
+[7s] cached-feature reference {42: 0.6442945923016496, 43: 0.6478549663872301, 44: 0.6514324021847828}
+[49s] transfer reference built (13825, 1088)
+Amsterdam: 12167 test pixels | n=25 seed=42 random transductive=True smooth=True | transfer pixels 13825 (overlap removed 0) | 40.0s -> /home/participant-f1/.h4d/final/tmp_pred_ams/ams_pred.csv
+macro F1 0.6398 on 12167 labelled pixels
+confusion matrix (rows = true 1..4, cols = predicted 1..4), counts | row proportions:
+    2782    501    246     28  | 0.782 0.141 0.069 0.008
+    1221   2133    613     77  | 0.302 0.527 0.152 0.019
+     344    559   2259    141  | 0.104 0.169 0.684 0.043
+     123    103    361    676  | 0.097 0.082 0.286 0.535
+[89s] 42 {'f1': 0.6398247411850015, 'seconds': 40.0, 'cached_ref': 0.6442945923016496, 'diff': -0.004469851116648105}
+Amsterdam: 12167 test pixels | n=25 seed=43 random transductive=True smooth=True | transfer pixels 13825 (overlap removed 0) | 4.8s -> /home/participant-f1/.h4d/final/tmp_pred_ams/ams_pred.csv
+macro F1 0.6477 on 12167 labelled pixels
+confusion matrix (rows = true 1..4, cols = predicted 1..4), counts | row proportions:
+    2732    685    118     22  | 0.768 0.193 0.033 0.006
+    1463   2209    291     81  | 0.362 0.546 0.072 0.020
+     377    695   2090    141  | 0.114 0.210 0.633 0.043
+      27    295    189    752  | 0.021 0.234 0.150 0.595
+[94s] 43 {'f1': 0.6476740468605472, 'seconds': 4.8, 'cached_ref': 0.6478549663872301, 'diff': -0.0001809195266828656}
+Amsterdam: 12167 test pixels | n=25 seed=44 random transductive=True smooth=True | transfer pixels 13825 (overlap removed 0) | 4.8s -> /home/participant-f1/.h4d/final/tmp_pred_ams/ams_pred.csv
+macro F1 0.6505 on 12167 labelled pixels
+confusion matrix (rows = true 1..4, cols = predicted 1..4), counts | row proportions:
+    2949    450    103     55  | 0.829 0.127 0.029 0.015
+    1450   2236    269     89  | 0.359 0.553 0.067 0.022
+     488    674   1950    191  | 0.148 0.204 0.590 0.058
+     111    196    182    774  | 0.088 0.155 0.144 0.613
+[99s] 44 {'f1': 0.6505148772740664, 'seconds': 4.8, 'cached_ref': 0.6514324021847828, 'diff': -0.0009175249107163941}
+Amsterdam: 500 test pixels | n=25 seed=42 random transductive=True smooth=True | transfer pixels 13825 (overlap removed 0) | 4.3s -> /home/participant-f1/.h4d/final/tmp_pred_ams/ams_small.csv
+macro F1 0.6227 on 500 labelled pixels
+confusion matrix (rows = true 1..4, cols = predicted 1..4), counts | row proportions:
+      97     21     10      1  | 0.752 0.163 0.078 0.008
+      51     87     30      2  | 0.300 0.512 0.176 0.012
+      21     25     88      5  | 0.151 0.180 0.633 0.036
+       4      2     21     35  | 0.065 0.032 0.339 0.565
+[106s] small {'f1': 0.6226634217541828, 'seconds': 4.3, 'overlap_removed': 0}
+[106s] DONE ams

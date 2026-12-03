@@ -1,0 +1,19 @@
+[7s] written 61008 15255
+[184s] reference built (61008, 1088)
+[308s] temporary stage 1 trained
+Madrid: 15255 test pixels | 42.1s -> /home/participant-f1/.h4d/final/tmp_pred_mad/mad_pred.csv
+macro F1 0.6280 on 15255 labelled pixels
+confusion matrix (rows = true 1..4, cols = predicted 1..4), counts | row proportions:
+    1394   1097    136    134  | 0.505 0.397 0.049 0.049
+     881   3774    532    244  | 0.162 0.695 0.098 0.045
+     152    764   2421    397  | 0.041 0.205 0.648 0.106
+      89    531    595   2114  | 0.027 0.160 0.179 0.635
+Madrid: 500 test pixels | 1.9s -> /home/participant-f1/.h4d/final/tmp_pred_mad/mad_small.csv
+macro F1 0.6665 on 500 labelled pixels
+confusion matrix (rows = true 1..4, cols = predicted 1..4), counts | row proportions:
+      48     40      5      5  | 0.490 0.408 0.051 0.051
+      31    133     15      8  | 0.166 0.711 0.080 0.043
+       3     22     90      9  | 0.024 0.177 0.726 0.073
+       1     13     12     65  | 0.011 0.143 0.132 0.714
+[353s] {'f1': 0.6279716150956515, 'cached_fold0': 0.6271406293336111, 'diff': 0.000830985762040326, 'cm_rows': [[0.505, 0.397, 0.049, 0.049], [0.162, 0.695, 0.098, 0.045], [0.041, 0.205, 0.648, 0.106], [0.027, 0.16, 0.179, 0.635]], 'n_test': 15255, 'n_train': 61008, 'predict_seconds': 42.1, 'small500': {'f1': 0.6664622143938338, 'agree_with_full_file': 1.0}}
+[353s] DONE mad

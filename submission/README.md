@@ -58,6 +58,77 @@ Features are cached in `H4D_CACHE`. Peak RAM is under 10 GB.
 
 **Tested versions.** See section 5 (Reproducibility).
 
+### Predicting on new data / organiser held-out test sets
+
+`predict.py` is the inference entry point. Its input is one parquet file in the organiser layout: one row per pixel-year,
+with `px_key, py_key, year, pixel_x, pixel_y, coverage, Blue_1..SWIR2_3, qa_valid_1..3`. The column `weighted_mean_year`
+is optional. The output is a CSV with `px_key, py_key, pred_class` (1–4) and `confidence` (the probability or normalised
+score of the predicted class). If the test file contains `weighted_mean_year`, the script also prints the macro F1 and the
+confusion matrix (counts and row proportions).
+
+```bash
+# Madrid: the shipped Stage 1 model (models/madrid_lgbm.joblib)
+python predict.py --test madrid_test.parquet --city Madrid --out pred_madrid.csv
+
+# Amsterdam: adapt Stage 2 with n = 25 random labelled pixels per class from amsterdam_data.parquet, then predict
+python predict.py --test amsterdam_test.parquet --city Amsterdam --n 25 --seed 42 --out pred_amsterdam.csv
+#   other options: --n 5|50|100|200, --selection representative, --inductive, --no_smooth,
+#                  --transfer <other labelled Amsterdam file>, --n_jobs 6
+```
+
+```python
+from predict import predict_file
+r = predict_file('amsterdam_test.parquet', 'Amsterdam', n=25, seed=42, selection='random',
+                 transductive=True, smooth=True, out_csv='pred_amsterdam.csv')   # r['df'], r['f1'], r['cm']
+```
+
+How new pixels are handled. This adds no new model logic: the features, Stage 1 and Stage 2 are the functions in
+`features.py`, `stage1_madrid.py` and `stage2_amsterdam.py`.
+- **Reference-based city-relative features.**
+  - Group-A percentile ranks place each test pixel within the **training file's** per-year distribution of its city
+    (`features.pct_rank` with a reference: the midpoint of `np.searchsorted` left and right).
+  - The per-city z-score uses the training file's mean and standard deviation (`madrid_train.parquet` for Madrid,
+    `amsterdam_data.parquet` for Amsterdam).
+  - So a small test file cannot distort ranks or z-scores. For pixels that are in the training file, these features equal
+    the cached training features: group A is identical (max abs diff 0.0), Presto differs by at most 1e-6 and the z-scores
+    by at most 4e-6. The shipped model's predictions agree 100 % (`results/PRED_check.json`).
+- **Presto** is run per pixel. Latitude and longitude come from `pixel_x`/`pixel_y` (EPSG 32630 for Madrid, 32631 for
+  Amsterdam).
+- **Madrid.** Stage 1 is applied directly. It has no adaptation step, so `--n`, `--seed` and `--no_smooth` are ignored.
+- **Amsterdam.**
+  - The n labelled pixels per class are drawn (with the given seed) from the transfer file only.
+  - The transductive steps use the unlabelled pixels of both the transfer file and the test file, but never a test label.
+    These steps are the standardisation of the Madrid log-probabilities, the PCA, the self-training pseudo-labels and the
+    neighbour smoothing.
+  - Test pixels that also occur in the transfer file are removed from the transfer side.
+
+**Simulated held-out tests** (`../final/predict_sim.py`; temporary files deleted afterwards):
+
+| Simulation | predict.py | Same split, cached features | Note |
+|---|---|---|---|
+| Amsterdam: test half (12,167 px) as raw test file; dev half (13,825 px) as the only transfer file; n = 25 random, seeds 42/43/44 | **0.646 ± 0.005** (0.640 / 0.648 / 0.651) | 0.648 (same draws) | −0.002 from reference-based features |
+| Amsterdam: 500 random test-half pixels as test file | 0.623 (seed 42) | – | works with small files |
+| Madrid: spatial fold 0 (20 % of ~1 km blocks, 15,255 px) held out; a temporary Stage 1 trained on the other 80 % | **0.628** | 0.627 (fold 0 of the shipped CV; CV mean 0.642) | +0.001 |
+| Madrid: 500 random pixels of that fold | 0.666 | – | predictions are 100 % identical to those from the full fold file |
+
+The Amsterdam simulation scores 0.646, below the headline 0.671 (`FINAL2_random_test`, n = 25). The difference comes from
+the split, not from `predict.py`: the cached-feature pipeline scores the same 0.648 on this split. In the simulation, the
+labels come from blocks that are spatially disjoint from the test pixels. In FINAL2 they are drawn inside the scored half.
+A held-out test set with labels drawn elsewhere in the city is therefore expected to score about 0.02–0.03 lower.
+In the Amsterdam simulation, the reference-based z-scores of the test pixels differ from the city-wide ones by 0.025 on
+average (`results/PRED_ams.json`). `results/PRED_mad.json` holds the Madrid simulation.
+
+**Runtime** (hub, n_jobs = 6, feature cache of the provided files present):
+
+| Step | Time |
+|---|---|
+| Madrid, 15,255 test pixels (cube, group A, Presto, prediction) | 42 s |
+| Amsterdam, 12,167 test pixels, first seed | 40 s |
+| Amsterdam, each further seed on the same test file (in one Python session) | 5 s |
+| 500-pixel test file | ≈ 4 s |
+| Custom `--transfer` / `--train` file without a cache: features of that file (13.8k px; 61k px) | 45 s; 3 min |
+| Empty cache: the features of the provided files are built once | ≈ 6 min |
+
 ## 2. Design in plain language
 
 1. **Data.** Each pixel gets one cloud-screened summer reading per year for 1983–2024, with 6 bands. Gaps are filled linearly in time.
@@ -139,6 +210,18 @@ On the same support draws, the frozen model *before* the peak rule was added bea
 
 These full-city numbers are slightly optimistic, because the hyper-parameters were chosen on half of these pixels. The test-half table above is the honest estimate.
 
+**Confusion matrices of the final model** (row-normalised: each row is a true class and sums to 1; columns are the
+predicted class). Madrid: out-of-fold predictions of the A + C LightGBM, spatial-block CV 5 folds × 2 repeats
+(`results/R_madrid_cv.json`, `final`). Amsterdam: held-out test half, n = 25 random labels per class, pooled over the same
+10 draws as `FINAL2_random_test` (they reproduce its per-trial F1 exactly, mean 0.671; `results/PRED_cm.json`).
+
+| True class | Madrid → 1 | → 2 | → 3 | → 4 | Amsterdam (n=25) → 1 | → 2 | → 3 | → 4 |
+|---|---|---|---|---|---|---|---|---|
+| 1 (Madrid < 1960, Amsterdam < 1945) | **0.537** | 0.364 | 0.057 | 0.042 | **0.732** | 0.213 | 0.040 | 0.015 |
+| 2 (to 1984) | 0.152 | **0.703** | 0.095 | 0.050 | 0.252 | **0.636** | 0.082 | 0.030 |
+| 3 (1984–2004) | 0.052 | 0.197 | **0.633** | 0.119 | 0.076 | 0.219 | **0.641** | 0.065 |
+| 4 (2004–2024) | 0.028 | 0.133 | 0.163 | **0.676** | 0.032 | 0.168 | 0.132 | **0.668** |
+
 **Known limits.**
 - Most remaining errors are class 1 ↔ 2 confusions (pre-1945/60 vs. post-war to 1984). Construction before 1984 left no trace in the Landsat record.
 - Labels are area-weighted mean years, so mixed-age pixels near class boundaries are inherently ambiguous.
@@ -150,6 +233,8 @@ These full-city numbers are slightly optimistic, because the hyper-parameters we
 | `features.py` | Data cube from the organiser parquet files, group-A features, Presto embeddings, per-city z-score, dev/test split |
 | `stage1_madrid.py` | Trains and saves the Madrid LightGBM (+ spatial CV with `--cv`) |
 | `stage2_amsterdam.py` | `adapt(n, seed, selection, transductive, pool, smooth, r, w)`, `predict(...)`, `smooth_scores(...)`; CLI |
+| `predict.py` | Inference on new organiser-format parquet files (held-out test sets): `predict_file(...)`; CLI |
+| `../final/predict_sim.py` | Simulated held-out tests for `predict.py` and the final Amsterdam confusion matrix (`results/PRED_*.json`) |
 | `run_all.py` | End-to-end run → `outputs/results_*.md/json`, `outputs/f1_vs_log2n_*.png` |
 | `smoke.sh`, `smoke.log`, `models/stage1_info.json` | The hub smoke test (before smoothing) and the Stage 1 info |
 | `full_run.log`, `outputs/results_random_all.{md,json}`, `outputs/f1_vs_log2n_random_all.png` | The clean end-to-end run from the raw files (section 5) |

@@ -313,13 +313,13 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
 // ---------- 10 error analysis ----------
 {
   const s = content("Error analysis: mistakes land in the neighbouring era",
-    "Where does the model go wrong? The confusion matrices, Madrid on the left from spatial cross-validation, Amsterdam at 25 labels on the right, show errors mostly go to the adjacent era. Madrid's pre-1960 class leaks about a third into the next class. 82 percent of Madrid's errors are within ten years of a class boundary, though 75 percent of squares are, so boundary squares are only moderately over-represented: the label itself is ambiguous there. In Amsterdam, class 2, 1945 to 84, is weakest: dense post-war squares are read as pre-war. Errors cluster spatially, whole blocks wrong together. And Presto features carried about 58 percent of the model's gain, which shows why the foundation model mattered. The figure comes from an earlier run with the blip features added; the patterns are the same in the final model.");
+    "Where does the model go wrong? The confusion matrices, Madrid on the left from spatial cross-validation, Amsterdam at 25 labels on the right, show errors mostly go to the adjacent era. Madrid's pre-1960 class leaks about a third into the next class. 82 percent of Madrid's errors are within ten years of a class boundary, though 75 percent of squares are, so boundary squares are only moderately over-represented: the label itself is ambiguous there. In Amsterdam, with 25 labels per class on the held-out half, classes 2 and 3 are weakest, about 0.64 each: a quarter of 1945 to 84 squares are read as pre-war, and a fifth of 1984 to 2004 squares as post-war. Errors cluster spatially, whole blocks wrong together. And Presto features carried about 58 percent of the model's gain, which shows why the foundation model mattered. Both matrices are from the final model: Madrid out-of-fold over 5 folds and 2 repeats, Amsterdam pooled over the same ten draws as our headline 0.671.");
   s.addImage({ path: A + "a_confusion.png", x: 0.6, y: 1.55, w: 7.3, h: 3.97, objectName: "confusion", altText: "Row-normalised confusion matrices for Madrid and Amsterdam" });
-  txt(s, "Row-normalised. Madrid: spatial-block CV. Amsterdam: n=25, pooled 10 draws. Earlier A+B+C run; same patterns as the final model.", { x: 0.6, y: 5.65, w: 7.3, h: 0.5, fontSize: 12, color: C.text2 });
+  txt(s, "Row-normalised, final model. Madrid: spatial-block CV, out-of-fold (5 folds x 2 repeats). Amsterdam: held-out half, n=25, 10 draws pooled.", { x: 0.6, y: 5.65, w: 7.3, h: 0.5, fontSize: 12, color: C.text2 });
   const pts = [
     ["Adjacent-era errors", "Most mistakes are one class off"],
     ["Boundary squares", "82% of Madrid errors within 10 years of a class edge"],
-    ["Amsterdam class 2", "Dense 1945-84 squares read as pre-war"],
+    ["Amsterdam class 2", "25% of 1945-84 squares read as pre-war"],
     ["Clustered in space", "Whole blocks wrong together"],
     ["Presto matters", "~58% of the gain in the earlier run"],
   ];

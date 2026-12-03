@@ -17,7 +17,7 @@ Held-out Amsterdam half, run once: .588/.671/.710/.739/.755, avg .692; baseline 
 | 8 | Results table | FINAL2_random_test, FINAL2_repr_test, R_test_baseline |
 | 9 | F1 vs log2(n) figure and fact cards | same |
 | 10 | Optional representative selection | FINAL2_repr_test |
-| 11 | Confusion matrices (earlier A+B+C run, caption says so) | `E/` |
+| 11 | Confusion matrices of the final model: Madrid OOF (A+C, 5x2 spatial CV), Amsterdam test half n=25 pooled over the 10 FINAL2 draws | `results/R_madrid_cv.json` (`final`), `results/PRED_cm.json`; figure by `build/make_cm_fig.py` |
 | 12-13 | Street View audit, physics | audit/, E/ |
 | 14 | Limitations and next steps (without the transductive steps about -0.02; older -0.017 measured before smoothing) | README |
 | 15 | Closing numbers, team | as slide 8 |
@@ -30,7 +30,7 @@ Held-out Amsterdam half, run once: .588/.671/.710/.739/.755, avg .692; baseline 
 
 ## Remaining checks for the team
 1. Paired gain over baseline for the final model is not computed (R_test_baseline has no per-trial scores): slide 8 shows differences of means. Only Madrid (+0.049, 10/10 folds) and the dev-half component gains are paired. Do not say "10/10 wins" for the final-vs-baseline claim. The smoothing gain (+0.021, 10/10) is on dev.
-2. Slide 11 uses the confusion-matrix figure from the earlier A+B+C run (before blip features were dropped and smoothing added); the caption says so. Regenerate if time allows.
+2. Slide 11 now shows the final model's confusion matrices (regenerated with `build/make_cm_fig.py`). The "82% of Madrid errors within 10 years of a boundary" and "Presto ~58% of the gain" facts on that slide are still from the earlier error analysis (`E/`).
 3. Self-teaching evidence (-0.004 to -0.014) is from R_dev_decisions; `submission/README.md` and REPORT 4.3 still say 0.010-0.020 for A+C. Make them agree.
 4. Inductive fallback: do not quote a new number; say "without the transductive steps" and cite about -0.02 (older -0.017 measured before smoothing).
 5. Ask the mentors whether we may choose the labelled squares; otherwise drop slide 10 and the optional row (organisers indicated random sampling).

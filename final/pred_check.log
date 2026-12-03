@@ -1,0 +1,13 @@
+[5s] Amsterdam {'maxabs_A': 0.0, 'maxabs_A_rank': 0.0, 'maxabs_presto': 7.152557373046875e-07, 'maxabs_z': 4.291534423828125e-06, 'mean_abs_z': 1.9555185248876228e-10}
+Madrid: 500 test pixels | 0.1s -> /home/participant-f1/.h4d/final/tmp_pred_check/m.csv
+macro F1 0.9602 on 500 labelled pixels
+confusion matrix (rows = true 1..4, cols = predicted 1..4), counts | row proportions:
+      90      1      0      0  | 0.989 0.011 0.000 0.000
+      10    162      3      0  | 0.057 0.926 0.017 0.000
+       1      2    122      1  | 0.008 0.016 0.968 0.008
+       0      0      2    106  | 0.000 0.000 0.019 0.981
+[11s] Madrid {'maxabs_A': 0.0, 'maxabs_A_rank': 0.0, 'maxabs_presto': 9.5367431640625e-07, 'maxabs_z': 2.9206275939941406e-06, 'mean_abs_z': 6.443690581114936e-10, 'f1_in_sample': 0.9602286413922128, 'agree_with_cached': 1.0}
+Amsterdam: 300 test pixels | n=25 seed=42 random transductive=True smooth=True | transfer pixels 25692 (overlap removed 300) | 6.0s -> /home/participant-f1/.h4d/final/tmp_pred_check/a.csv
+Amsterdam: 300 test pixels | n=25 seed=42 random transductive=False smooth=False | transfer pixels 25692 (overlap removed 300) | 5.5s -> /home/participant-f1/.h4d/final/tmp_pred_check/a.csv
+[23s] {'n': 300, 'has_f1': False, 'overlap_removed': 300, 'class_counts': [0, 2, 81, 217]} {'n': 300, 'class_counts': [0, 2, 84, 214]}
+[23s] DONE check
