@@ -1,0 +1,95 @@
+{
+ "returncode": 0,
+ "seconds": 1199,
+ "python": "3.12.3",
+ "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.39",
+ "cpu_count": 16,
+ "n_jobs": 8,
+ "sha256_new": "c20b0f6ca0700de766e27a466624a1e7b662f25a045ae3837e80492edb69fd22",
+ "sha256_submission": "3320ab80b1ae2faf36eef26d69a8eb806d0cd0a46c08aa9766ee3ec701c7bda5",
+ "model_identical": false,
+ "feature_diffs": {
+  "Madrid_A_vs_submission/cache": {
+   "shape_equal": true,
+   "nan_equal": true,
+   "max_abs": 0.0
+  },
+  "Madrid_A_vs_cache": {
+   "shape_equal": true,
+   "nan_equal": true,
+   "max_abs": 0.0
+  },
+  "Madrid_C_vs_submission/cache": {
+   "shape_equal": true,
+   "nan_equal": true,
+   "max_abs": 0.0
+  },
+  "Madrid_C_vs_cache": {
+   "shape_equal": true,
+   "nan_equal": true,
+   "max_abs": 1.430511474609375e-06
+  },
+  "Madrid_cube_vs_submission": {
+   "cube": 0.0,
+   "obs": 0.0
+  },
+  "Amsterdam_A_vs_submission/cache": {
+   "shape_equal": true,
+   "nan_equal": true,
+   "max_abs": 0.0
+  },
+  "Amsterdam_A_vs_cache": {
+   "shape_equal": true,
+   "nan_equal": true,
+   "max_abs": 0.0
+  },
+  "Amsterdam_C_vs_submission/cache": {
+   "shape_equal": true,
+   "nan_equal": true,
+   "max_abs": 0.0
+  },
+  "Amsterdam_C_vs_cache": {
+   "shape_equal": true,
+   "nan_equal": true,
+   "max_abs": 1.430511474609375e-06
+  },
+  "Amsterdam_cube_vs_submission": {
+   "cube": 0.0,
+   "obs": 0.0
+  }
+ },
+ "amsterdam_Z_max_abs_diff_vs_submission": 0.00011110305786132812,
+ "pip_freeze": [
+  "einops==0.8.2",
+  "joblib==1.6.0",
+  "lightgbm==4.7.0",
+  "matplotlib==3.11.2",
+  "numpy==2.5.5",
+  "pandas==3.1.1",
+  "pyarrow==26.0.1",
+  "pyproj==3.8.0",
+  "scikit-learn==1.9.1",
+  "scipy==1.18.1",
+  "torch==2.15.0+cpu"
+ ],
+ "results": {
+  "madrid_cv": {
+   "mean": 0.6414510561182263,
+   "std": 0.01302024510490854,
+   "f1s": [
+    0.6271406293336111,
+    0.6346410324775311,
+    0.6319723978667305,
+    0.6523647531824648,
+    0.6611364677307936
+   ]
+  },
+  "ams_avg": 0.7054121249522585,
+  "seconds": 1196,
+  "smooth": {
+   "on": true,
+   "r": 2,
+   "w": 0.5
+  }
+ }
+}

@@ -50,7 +50,7 @@ pred = predict(my_support_idx, my_labels, my_query_idx)          # your own labe
 | Madrid 5-fold spatial CV | ≈ 6 min |
 | One Stage 2 adaptation | 1–10 s, depending on n |
 | Full `run_all.py` with cached features | ≈ 11 min (≈ 3 min with `--no_cv`) |
-| Full `run_all.py` from the raw parquet files (empty cache, n_jobs = 8) | {{RUNTIME}} |
+| Full `run_all.py` from the raw parquet files (empty cache, n_jobs = 8) | ≈ 20 min (1,199 s: features 6 min, Madrid CV + Stage 1 10 min, Stage 2 4 min) |
 
 Features are cached in `H4D_CACHE`. Peak RAM is under 10 GB.
 
@@ -133,7 +133,7 @@ On the same support draws, the frozen model *before* the peak rule was added bea
 
 | | Madrid (spatial CV, 5 folds) | n=5 | n=25 | n=50 | n=100 | n=200 | Avg |
 |---|---|---|---|---|---|---|---|
-{{FULLROW}}
+| **Ours, all Amsterdam, random labels (with smoothing)** | 0.641 ± 0.013 | 0.629 ± 0.020 | 0.693 ± 0.009 | 0.713 ± 0.009 | 0.738 ± 0.007 | 0.755 ± 0.003 | **0.705** |
 | Ours, all Amsterdam, random labels, before smoothing | 0.641 ± 0.013 | 0.607 ± 0.018 | 0.668 ± 0.009 | 0.695 ± 0.009 | 0.722 ± 0.006 | 0.736 ± 0.004 | 0.686 |
 | Organisers' published baseline | – | 0.544 | 0.599 | 0.608 | 0.613 | 0.615 | 0.596 |
 
@@ -158,4 +158,30 @@ These full-city numbers are slightly optimistic, because the hyper-parameters we
 
 ## 5. Reproducibility
 
-{{REPRO}}
+A clean end-to-end run (`../final/repro.py`) copied the four `.py` files into an empty folder and pointed `H4D_CACHE` at a new,
+empty cache. It then ran `python run_all.py --n_jobs 8` from the raw organiser parquet files (`madrid_train.parquet`,
+`amsterdam_data.parquet`), with seed 42. It rebuilt the cubes, group-A and Presto features, ran the Madrid spatial CV, trained
+Stage 1 and ran Stage 2 (10 trials × 5 n, all Amsterdam, smoothing on). Its log is `full_run.log`; its outputs are
+`outputs/results_random_all.{md,json}` and `outputs/f1_vs_log2n_random_all.png`.
+
+- **Outcome.** Return code 0. Total runtime **1,199 s (≈ 20 min)** on the hub (16 cores shared with another job, n_jobs = 8).
+- **Rebuilt features vs. the cached ones.**
+  - Against the submission cache, every array is identical (max abs diff **0.0**): Madrid and Amsterdam cubes,
+    observation masks, group A (448 columns) and Presto (640 columns).
+  - Against the team's older research cache, group A is identical and Presto differs by at most 1.4e-6 (float32 noise).
+- **Results.** Madrid spatial CV 0.6415 ± 0.0130, the same value as `models/stage1_info.json`. Amsterdam:
+  0.629 / 0.693 / 0.713 / 0.738 / 0.755, avg 0.705 (section 3, full-city table).
+- **Stage 1 model.**
+  - sha256 of the freshly trained `madrid_lgbm.joblib`: `c20b0f6ca0700de766e27a466624a1e7b662f25a045ae3837e80492edb69fd22`.
+  - sha256 of the shipped `models/madrid_lgbm.joblib` (trained with n_jobs = 12, used for the FINAL2 numbers):
+    `3320ab80b1ae2faf36eef26d69a8eb806d0cd0a46c08aa9766ee3ec701c7bda5`.
+  - The files differ byte-wise because the pickle stores `n_jobs` and LightGBM's thread count changes the last digits of
+    some stored floats. Their predicted probabilities on all Amsterdam pixels agree to 2e-15, and the predicted classes
+    agree 100 %.
+- **Environment.** Python 3.12.3 (Linux x86_64, glibc 2.39). `pip freeze`: einops==0.8.2, joblib==1.6.0,
+  lightgbm==4.7.0, matplotlib==3.11.2, numpy==2.5.5, pandas==3.1.1, pyarrow==26.0.1, pyproj==3.8.0,
+  scikit-learn==1.9.1, scipy==1.18.1, torch==2.15.0+cpu. Presto: the public `nasaharvest/presto` repo,
+  `data/default_model.pt`.
+- **Dev verification of the integrated code** (`../final/final2_run.py dev`): same support draws as the challenger
+  round, avg 0.7206 vs. 0.7203 for CH/T. The ≤ 0.003 per-n differences come from the Stage 1 rebuild noise described
+  above. With the challenger's own Stage 1 output, n = 5 and 25 reproduce CH/T exactly (0.6467, 0.7065).
