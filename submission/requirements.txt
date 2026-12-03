@@ -1,0 +1,12 @@
+# Python 3.12.3  (tested on the hackathon JupyterHub, CPU only)
+einops==0.8.2
+joblib==1.6.0
+lightgbm==4.7.0
+matplotlib==3.11.2
+numpy==2.5.5
+pandas==3.1.1
+pyarrow==26.0.1
+pyproj==3.8.0
+scikit-learn==1.9.1
+scipy==1.18.1
+torch==2.15.0+cpu

@@ -20,7 +20,7 @@ How it works (transductive=True, the default and the submitted configuration)
      Amsterdam pixel and turned into log-probabilities L; each pixel's final score is
          (1 - w) * L[pixel] + w * mean(L over the other unlabelled pixels in its (2r+1) x (2r+1) grid window)
      (support pixels are never used as neighbours; pixels without neighbours keep L).  Uses neighbours' PREDICTIONS,
-     never their labels.  Chosen on the dev half: +0.021 n-averaged, 10/10 paired wins (CH/T).
+     never their labels.  Chosen on the dev half: +0.021 n-averaged, 10/10 paired wins.
   Uses the unlabelled FEATURES of all Amsterdam pixels (z-score, PCA, pseudo-labels, smoothing), never their labels.
 
 transductive=False (inductive fallback, for labelling a city one pixel at a time): Amsterdam features are z-scored with

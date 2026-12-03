@@ -1,4 +1,4 @@
-# Written justification (Hack4Dev 2026, Team Madrid)
+# Written justification (Hack4Dev 2026, Group Scyther)
 
 **Model design.** Raw reflectance does not travel between cities, so each 30 m square is described by summaries of 14 spectral series from 1983 to 2024, by its percentile rank among its own city's squares each year, and by embeddings from NASA Harvest's pretrained Presto model. All features are z-scored within each city. Stage 1 is a LightGBM trained on all Madrid squares; spatial-block cross-validation gives macro F1 0.642, against 0.593 for the organiser-style baseline.
 
