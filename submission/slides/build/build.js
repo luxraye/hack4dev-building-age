@@ -20,7 +20,7 @@ const H = THEME.colors;
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5
 pres.title = "Madrid guesses, Amsterdam corrects";
-pres.author = "Team Madrid, University of Botswana";
+pres.author = "Group Scyther, University of Botswana";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const C = pres.SchemeColor;
 
@@ -31,7 +31,7 @@ pres.defineSlideMaster({
   objects: [
     { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.35, w: 12.1, h: 1.0,
         fontSize: 30, bold: true, color: C.text1, align: "left", valign: "middle", margin: 0 }, text: "" } },
-    { text: { text: "Team Madrid  |  Hack4Dev 2026  |  University of Botswana",
+    { text: { text: "Group Scyther  |  Hack4Dev DSHP 2026  |  University of Botswana",
         options: { x: 0.6, y: 7.0, w: 7, h: 0.3, fontSize: 10, color: C.text2, margin: 0 } } },
   ],
   slideNumber: { x: 12.0, y: 7.0, w: 0.7, h: 0.3, fontSize: 10, color: C.text2, align: "right" },
@@ -68,12 +68,15 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
 {
   const s = pres.addSlide({ masterName: "DARK" });
   s.addText("Madrid guesses, Amsterdam corrects", { placeholder: "title" });
-  txt(s, "Building age from 40 years of satellite data  |  Team Madrid, University of Botswana  |  Hack4Dev 2026",
-    { x: 0.6, y: 1.65, w: 12.1, h: 0.4, fontSize: 18, color: C.accent4 });
-  card(s, 0.6, 2.35, 12.1, 4.55, "abstract-card", C.accent1);
-  txt(s, "ABSTRACT", { x: 0.95, y: 2.55, w: 3, h: 0.3, fontSize: 14, bold: true, color: C.background1, charSpacing: 3 });
-  txt(s, ABSTRACT, { x: 0.95, y: 2.95, w: 11.4, h: 3.8, fontSize: 19, color: C.background1, lineSpacingMultiple: 1.05 });
-  s.addNotes("Welcome. We are Team Madrid from the University of Botswana. Our idea: learn building age in a city with plenty of labels, Madrid, then let a small set of labels in a new city, Amsterdam, correct the first guess. The abstract on screen is the official one, so I will not read it. Three things to remember: we describe every pixel relative to its own city so the model travels; we use a pretrained NASA foundation model; and we validated honestly, with spatial blocks and a held-out Amsterdam half run exactly once. The headline, with random labels as in the organisers' protocol: 0.692 macro F1 on average against 0.593 for the baseline, plus 0.099, and plus 0.073 at 25 labels per class.");
+  txt(s, "Building age from 40 years of satellite data  |  Hack4Dev DSHP 2026, University of Botswana",
+    { x: 0.6, y: 1.6, w: 12.1, h: 0.4, fontSize: 18, color: C.accent4 });
+  card(s, 0.6, 2.15, 12.1, 4.0, "abstract-card", C.accent1);
+  txt(s, "ABSTRACT", { x: 0.95, y: 2.3, w: 3, h: 0.3, fontSize: 14, bold: true, color: C.background1, charSpacing: 3 });
+  txt(s, ABSTRACT, { x: 0.95, y: 2.7, w: 11.4, h: 3.35, fontSize: 18, color: C.background1, lineSpacingMultiple: 1.05 });
+  txt(s, [{ text: "Group Scyther: ", options: { bold: true, color: C.accent4 } },
+    { text: "Gift Jr Nakedi (lead), Peter Bonang, Katso John Obotsang, Unity Ndimande" }],
+    { x: 0.6, y: 6.45, w: 12.1, h: 0.4, fontSize: 18, color: C.background1 });
+  s.addNotes("Welcome. We are Group Scyther from the University of Botswana: Gift Jr Nakedi, Peter Bonang, Katso John Obotsang and Unity Ndimande. Our idea: learn building age in a city with plenty of labels, Madrid, then let a small set of labels in a new city, Amsterdam, correct the first guess. The abstract on screen is the official one, so I will not read it. Three things to remember: we describe every pixel relative to its own city so the model travels; we use a pretrained NASA foundation model; and we validated honestly, with spatial blocks and a held-out Amsterdam half run exactly once. The headline, with random labels as in the organisers' protocol: 0.692 macro F1 on average against 0.593 for the baseline, plus 0.099, and plus 0.073 at 25 labels per class.");
 }
 
 // ---------- 2 problem ----------
@@ -307,26 +310,6 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
   });
 }
 
-// ---------- 9b New York stress test ----------
-{
-  const s = content("Stress test: a third city (New York)",
-    "A third city, to check we did not just fit Madrid and Amsterdam. Neither we nor the organisers trained on New York. We built it ourselves from raw Landsat, 122 summer scenes from 1984 to 2024 from the Planetary Computer, and the official NYC building footprints, 366 thousand with a construction year. That gives 136 thousand 30 metre squares in Brooklyn, Queens and lower Manhattan, 67 percent of them built before 1945. We froze the Madrid model and ran exactly the same few-shot protocol, ten trials per label budget. Zero-shot, the frozen Madrid model scores only 0.138. With labels, ours reaches 0.349 at 25 per class against 0.283 for the baseline; at 200 per class 0.426 with random labels and 0.472 with representative selection against 0.300. On average 0.363 and 0.391 against 0.283. The gap to the baseline grows with n, as in Amsterdam. Absolute scores are lower because New York is harder: a model trained on all New York labels with spatial-block cross-validation only reaches 0.569, our ceiling line. With 200 labels per class we get about 83 percent of that, 0.472 over 0.569. Caveats: our Landsat processing follows Roy 2016 sensor harmonisation and may differ from the organisers' processing; New York construction years are often rounded or imputed; and the footprints are current, so demolished buildings are missing.");
-  s.addImage({ path: A + "nyc_f1_vs_log2n.png", x: 0.6, y: 1.5, w: 7.7, h: 4.95, objectName: "nyc-plot", altText: "Macro F1 versus labelled New York squares per class: baseline, ours with random labels, ours with representative labels, zero-shot and all-labels ceiling of 0.569" });
-  txt(s, "Built by us: 122 Landsat summers + 366k footprints = 136k squares (Brooklyn, Queens, lower Manhattan). Frozen Madrid model, run before neighbour smoothing was added.",
-    { x: 0.6, y: 6.5, w: 7.7, h: 0.45, fontSize: 12, color: C.text2 });
-  const facts = [
-    ["0.349 vs 0.283", "at 25 per class; at 200: 0.426 random / 0.472 representative vs 0.300"],
-    ["~83% of ceiling", "200 labels per class reach 0.472 of 0.569 (all NYC labels)"],
-    ["Gap grows with n", "lower scores: NYC is harder. Zero-shot is only 0.138"],
-  ];
-  facts.forEach((f, i) => {
-    const y = 1.5 + i * 1.7;
-    card(s, 8.7, y, 4.0, 1.5, "nyc" + i);
-    txt(s, f[0], { x: 8.95, y: y + 0.15, w: 3.6, h: 0.6, fontSize: 28, bold: true, color: C.accent1, fontFace: "Cambria" });
-    txt(s, f[1], { x: 8.95, y: y + 0.8, w: 3.6, h: 0.65, fontSize: 14, color: C.text2 });
-  });
-}
-
 // ---------- 10 error analysis ----------
 {
   const s = content("Error analysis: mistakes land in the neighbouring era",
@@ -404,7 +387,7 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
 // ---------- 13 limits & next ----------
 {
   const s = content("Limitations and next steps",
-    "We want to be upfront about limits. All our scores come from our own splits; the organisers' hidden test sets will decide. Our adaptation uses unlabelled Amsterdam imagery, which mirrors a real deployment, and without the transductive steps, using no unlabelled Amsterdam data, the score is about 0.02 lower; the older 0.017 measurement was taken before smoothing was added. Labels are noisy for mixed-age squares near boundaries. And the satellite record simply cannot see construction before 1984. Next steps: first, a land-use mask so industrial sites are not forced into residential age classes; second, more cities beyond our New York stress test, to see how far the transfer recipe generalises; third, a Gaborone pilot, where the problem actually bites, with a small local labelling campaign using our representative-selection strategy to keep the labelling cost low.");
+    "We want to be upfront about limits. All our scores come from our own splits; the organisers' hidden test sets will decide. Our adaptation uses unlabelled Amsterdam imagery, which mirrors a real deployment, and without the transductive steps, using no unlabelled Amsterdam data, the score is about 0.02 lower; the older 0.017 measurement was taken before smoothing was added. Labels are noisy for mixed-age squares near boundaries. And the satellite record simply cannot see construction before 1984. Next steps: first, a land-use mask so industrial sites are not forced into residential age classes; second, test on additional cities, to see how far the transfer recipe generalises; third, a Gaborone pilot, where the problem actually bites, with a small local labelling campaign using our representative-selection strategy to keep the labelling cost low.");
   card(s, 0.6, 1.55, 5.95, 5.1, "lim-card");
   txt(s, "Limitations", { x: 0.9, y: 1.75, w: 5.4, h: 0.45, fontSize: 22, bold: true, color: C.accent2 });
   txt(s, [
@@ -416,7 +399,7 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
   ], { x: 0.9, y: 2.35, w: 5.4, h: 4.1, fontSize: 18, paraSpaceAfter: 16 });
   card(s, 6.75, 1.55, 5.95, 5.1, "next-card", C.accent3);
   txt(s, "Next steps", { x: 7.05, y: 1.75, w: 5.4, h: 0.45, fontSize: 22, bold: true, color: C.accent4 });
-  const nx = [["Land-use mask", "Screen out industrial sites before predicting age"], ["More cities", "New York stress test done; test further cities"], ["Gaborone pilot", "Real city with poor records; label with our selection strategy"]];
+  const nx = [["Land-use mask", "Screen out industrial sites before predicting age"], ["More cities", "Test on additional cities"], ["Gaborone pilot", "Real city with poor records; label with our selection strategy"]];
   nx.forEach((n, i) => {
     const y = 2.45 + i * 1.4;
     circleNum(s, i + 1, 7.05, y, 0.5, C.accent4);
@@ -437,8 +420,9 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
     txt(s, x[0], { x: cx + 0.3, y: 2.55, w: 3.3, h: 0.9, fontSize: 48, bold: true, color: C.background1, fontFace: "Cambria" });
     txt(s, x[1], { x: cx + 0.3, y: 3.55, w: 3.3, h: 0.8, fontSize: 16, color: C.background1 });
   });
-  txt(s, "Team Madrid  |  University of Botswana", { x: 0.6, y: 5.2, w: 12.1, h: 0.5, fontSize: 24, bold: true, color: C.background1, fontFace: "Cambria" });
-  txt(s, "With thanks to Hack4Dev, DARA, UB and our mentors. Questions?", { x: 0.6, y: 5.8, w: 12.1, h: 0.5, fontSize: 18, color: C.accent4 });
+  txt(s, "Group Scyther  |  Hack4Dev DSHP 2026, University of Botswana", { x: 0.6, y: 4.95, w: 12.1, h: 0.5, fontSize: 24, bold: true, color: C.background1, fontFace: "Cambria" });
+  txt(s, "Gift Jr Nakedi (lead), Peter Bonang, Katso John Obotsang, Unity Ndimande", { x: 0.6, y: 5.55, w: 12.1, h: 0.45, fontSize: 20, color: C.background1 });
+  txt(s, "With thanks to Hack4Dev, DARA, UB and our mentors. Questions?", { x: 0.6, y: 6.15, w: 12.1, h: 0.5, fontSize: 18, color: C.accent4 });
 }
 
 (async () => {
