@@ -12,5 +12,7 @@ for d,lab,c,m,ls,off in [(B,'Organiser baseline','#555555','s','--',-0.05),(F,'O
     ax.errorbar(x+off,[d[n]['mean'] for n in ns],yerr=[d[n]['std'] for n in ns],label=lab,color=c,marker=m,ls=ls,lw=2.5,ms=8,capsize=4,capthick=2)
 ax.set_xticks(x); ax.set_xticklabels([f"{n}\n({v:.1f})" for n,v in zip([5,25,50,100,200],x)])
 ax.set_xlabel("Labelled squares per class (log2 in brackets)"); ax.set_ylabel("Macro F1 (mean ± std, 10 trials)")
-ax.grid(alpha=.3); ax.spines[['top','right']].set_visible(False); ax.legend(loc='lower right',frameon=False,fontsize=13)
+ax.axhline(0.25,color='#999999',lw=1.5,ls=':'); ax.text(np.log2(5)+0.1,0.262,'chance (4 classes) = 0.25',ha='left',va='bottom',fontsize=12,color='#666666')
+ax.set_ylim(0.2,0.8); ax.set_yticks([0.25,0.3,0.4,0.5,0.6,0.7,0.8])
+ax.grid(alpha=.3); ax.spines[['top','right']].set_visible(False); ax.legend(loc='lower right',bbox_to_anchor=(1,0.2),frameon=False,fontsize=13)
 fig.tight_layout(); fig.savefig("assets/f1_vs_log2n_final.png")
