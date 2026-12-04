@@ -1,0 +1,1 @@
+{"raw":{"mean":0.6415,"f1s":[0.6271,0.6346,0.632,0.6524,0.6611]},"smoothed":{"mean":0.6586,"std":0.0154,"f1s":[0.6435,0.6523,0.6446,0.67,0.6827]},"r":2,"w":0.5,"smoothed_wins":5,"source":"submission/madrid_cv_smoothed.py on the hub, 4 Dec 2026"}

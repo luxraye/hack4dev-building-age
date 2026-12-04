@@ -22,6 +22,7 @@ python run_all.py                  # everything: features, Madrid spatial CV, St
 python run_all.py --trials 2 --shots 5,25 --no_cv            # 2-minute smoke test once features are cached
 
 python stage1_madrid.py --cv       # Stage 1 only (+ spatial-block CV score) -> models/madrid_lgbm.joblib
+python madrid_cv_smoothed.py        # Madrid spatial-block CV with and without neighbour smoothing (0.642 / 0.659)
 python stage2_amsterdam.py --n 25 --seed 42                  # one adaptation, prints macro F1 on the unlabelled rest
 python stage2_amsterdam.py --n 25 --selection representative # we choose which 4n pixels to label (k-means)
 python stage2_amsterdam.py --n 25 --inductive                # fallback that uses no unlabelled Amsterdam pixels
@@ -187,10 +188,12 @@ average (`results/PRED_ams.json`). `results/PRED_mad.json` holds the Madrid simu
 
 | | Madrid (spatial CV) | n=5 | n=25 | n=50 | n=100 | n=200 | Avg |
 |---|---|---|---|---|---|---|---|
-| **Ours, random labels — HEADLINE (organisers' protocol)** | 0.642 ± 0.014 | 0.588 ± 0.038 | 0.671 ± 0.019 | 0.710 ± 0.011 | 0.739 ± 0.008 | 0.755 ± 0.005 | **0.692** |
-| Ours, representative labels (optional extension: 4n labels, k-means) | 0.642 ± 0.014 | 0.643 ± 0.015 | 0.671 ± 0.006 | 0.705 ± 0.009 | 0.747 ± 0.006 | 0.767 ± 0.004 | 0.707 |
+| **Ours, random labels — HEADLINE (organisers' protocol)** | 0.659 ± 0.015 | 0.588 ± 0.038 | 0.671 ± 0.019 | 0.710 ± 0.011 | 0.739 ± 0.008 | 0.755 ± 0.005 | **0.692** |
+| Ours, representative labels (optional extension: 4n labels, k-means) | 0.659 ± 0.015 | 0.643 ± 0.015 | 0.671 ± 0.006 | 0.705 ± 0.009 | 0.747 ± 0.006 | 0.767 ± 0.004 | 0.707 |
 | Ours before neighbour smoothing, random labels (same draws) | 0.642 ± 0.014 | 0.574 ± 0.032 | 0.652 ± 0.016 | 0.695 ± 0.012 | 0.722 ± 0.006 | 0.739 ± 0.004 | 0.677 |
 | Organiser-style baseline (same draws) | 0.593 ± 0.012 | 0.545 | 0.598 | 0.602 | 0.609 | 0.609 | 0.593 |
+
+**Madrid with smoothing.** The Madrid figure in the first two rows applies the same neighbour smoothing (r = 2, w = 0.5, chosen on the Amsterdam dev half) to the out-of-fold predictions of 5-fold spatial-block CV: 0.642 without, 0.659 ± 0.015 with, better on 5/5 folds. Reproduce with `python madrid_cv_smoothed.py`. The Stage 1 model itself is unchanged.
 
 On the test half, smoothing added +0.016 on average over the pre-smoothing model (same draws; 10/10 n-averaged wins,
 per n +0.014 / +0.019 / +0.014 / +0.016 / +0.016). Its per-n gain on test is a little smaller than on dev (+0.021).

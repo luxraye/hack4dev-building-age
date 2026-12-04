@@ -141,8 +141,8 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
   const s = content("Honest validation: no peeking allowed",
     "[Peter, about 35 s] We were strict about validation. Neighbouring squares are near-twins, so random splits leak: they inflate Madrid scores by about 0.035. We hold out whole one-kilometre blocks instead. For Amsterdam we tuned on one half of the city and reported on the other half exactly once. And every comparison is paired: both models see identical label draws. Katso has the results.");
   const items = [
-    ["+0.035", "inflation from random splits", "We hold out ~1 km blocks (spatial CV, 5 folds x 2)", H.accent2],
-    ["0.642", "Madrid macro F1, spatial CV", "std 0.014; RF baseline 0.593 (+0.049, 10/10 folds)", H.accent1],
+    ["+0.035", "inflation from random splits", "We hold out whole ~1 km blocks (spatial CV, 5 folds)", H.accent2],
+    ["0.659", "Madrid macro F1, spatial CV", "with neighbour smoothing (0.642 without); RF baseline 0.593", H.accent1],
     ["2 halves", "Amsterdam dev / test", "Tune on dev, report on test once. Tuning had flattered by ~0.01", H.accent3],
     ["10 draws", "paired, with 95% CIs", "Both models get identical label supports in each trial", H.accent5],
   ];
@@ -158,7 +158,7 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
 // ---------- 7 results table ----------
 {
   const s = content("Results: ahead of baseline at every label budget",
-    "[Katso, about 35 s] The held-out results, ten trials each. Madrid: 0.642 against 0.593 for the baseline, 10 of 10 folds. Amsterdam: ahead of the baseline at every label budget, from plus 0.043 at five labels to plus 0.146 at two hundred, plus 0.099 on average. The third row is optional: it only applies if we are allowed to choose which squares to label.");
+    "[Katso, about 35 s] The held-out results, ten trials each. Madrid: 0.659 with neighbour smoothing, as in Amsterdam, against 0.593 for the baseline; 0.642 without smoothing. Amsterdam: ahead of the baseline at every label budget, from plus 0.043 at five labels to plus 0.146 at two hundred, plus 0.099 on average. The third row is optional: it only applies if we are allowed to choose which squares to label.");
   const hd = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.accent3 }, fontSize: 14, align: "center" } });
   const hdL = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.accent3 }, fontSize: 14, align: "left" } });
   const m = (v, sd, bold, col) => ({ text: [
@@ -172,13 +172,13 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
   const rows = [
     [hdL("Model"), hd("Madrid"), hd("Ams n=5"), hd("n=25"), hd("n=50"), hd("n=100"), hd("n=200"), hd("Ams avg")],
     [lbl("Organiser baseline", "re-run, same half"), m("0.593", "0.012"), m("0.545", "0.027"), m("0.598", "0.015"), m("0.602", "0.007"), m("0.609", "0.006"), m("0.609", "0.005"), m("0.593")],
-    [lbl("Ours, final: random support", "organisers' protocol (headline)"), m("0.642", "0.014", true, A1), m("0.588", "0.038", true, A1), m("0.671", "0.019", true, A1), m("0.710", "0.011", true, A1), m("0.739", "0.008", true, A1), m("0.755", "0.005", true, A1), m("0.692", null, true, A1)],
-    [lbl("Ours + representative", "optional: we choose which squares to label"), m("0.642", "0.014", false, A1), m("0.643", "0.015", false, A1), m("0.671", "0.006", false, A1), m("0.705", "0.009", false, A1), m("0.747", "0.006", false, A1), m("0.767", "0.004", false, A1), m("0.707", null, false, A1)],
-    [lbl("Gain, random support", "ours minus baseline"), d("+0.049", "10/10 folds"), d("+0.043"), d("+0.073"), d("+0.108"), d("+0.130"), d("+0.146"), d("+0.099")],
+    [lbl("Ours, final: random support", "organisers' protocol (headline)"), m("0.659", "0.015", true, A1), m("0.588", "0.038", true, A1), m("0.671", "0.019", true, A1), m("0.710", "0.011", true, A1), m("0.739", "0.008", true, A1), m("0.755", "0.005", true, A1), m("0.692", null, true, A1)],
+    [lbl("Ours + representative", "optional: we choose which squares to label"), m("0.659", "0.015", false, A1), m("0.643", "0.015", false, A1), m("0.671", "0.006", false, A1), m("0.705", "0.009", false, A1), m("0.747", "0.006", false, A1), m("0.767", "0.004", false, A1), m("0.707", null, false, A1)],
+    [lbl("Gain, random support", "ours minus baseline"), d("+0.066", "5/5 folds"), d("+0.043"), d("+0.073"), d("+0.108"), d("+0.130"), d("+0.146"), d("+0.099")],
   ];
   s.addTable(rows, { x: 0.6, y: 1.5, w: 12.1, colW: [3.3, 1.25, 1.25, 1.25, 1.25, 1.25, 1.25, 1.3], rowH: [0.4, 0.75, 0.75, 0.75, 0.75],
     border: { type: "solid", pt: 0.5, color: "D5DBDF" }, valign: "middle", margin: [0, 0.08, 0, 0.1] });
-  txt(s, "Macro F1, mean and std over 10 trials. Madrid: spatial-block CV. Amsterdam: held-out half, run once, 5 to 200 labels per class (representative: 4n labels, optional). Avg = mean of the five budgets. Gain = difference of means.",
+  txt(s, "Macro F1, mean and std over 10 trials. Madrid: spatial-block CV, 5 folds, with neighbour smoothing (0.642 without). Amsterdam: held-out half, run once, 5 to 200 labels per class (representative: 4n labels, optional). Avg = mean of the five budgets. Gain = difference of means.",
     { x: 0.6, y: 5.45, w: 12.1, h: 0.6, fontSize: 14, color: C.text2 });
   card(s, 0.6, 6.15, 12.1, 0.7, "peak-card", C.background2);
   txt(s, [{ text: "Included above: ", options: { bold: true } }, { text: "neighbour smoothing (dev +0.021, 10/10 wins) and the peak rule for n of 50 or more (dev +0.0155, 10/10 wins)." }],
