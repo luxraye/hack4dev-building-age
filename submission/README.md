@@ -30,6 +30,8 @@ python stage2_amsterdam.py --n 25 --no_smooth                # switch off neighb
 python verify_presto.py            # checks the Presto code reproduces the team's cached embeddings
 ```
 
+**Presto band mapping (automatic).** `features.py` maps the six Landsat bands onto Presto's Sentinel-2 channels; nothing needs configuring. Blue → B2, Green → B3, Red → B4, NIR → B8, SWIR1 → B11, SWIR2 → B12, plus NDVI computed from NIR and Red. Presto's other channels (Sentinel-1 radar, red edge, B8A, ERA5 weather, SRTM elevation) are masked, which Presto supports because it was pretrained with random channel masking. Each square gets 640 numbers: four decade windows (1984–93, 1994–2003, 2004–13, 2014–23) × 128, plus one 12-step sequence across 1984–2024 × 128. `python verify_presto.py` checks that a fresh Presto install reproduces the team's cached embeddings.
+
 In Python:
 
 ```python

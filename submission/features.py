@@ -150,7 +150,22 @@ def featsA(cube, ref_cube=None):
 
 
 # =============================================================================================== group C (Presto)
-OUR_TO_PRESTO = [2, 3, 4, 8, 10, 11]     # Presto normed order: VV,VH,B2,B3,B4,B5,B6,B7,B8,B8A,B11,B12,temp,precip,elev,slope,NDVI
+# Landsat -> Presto band mapping (done automatically below; nothing to configure).
+# Presto's 17 input channels (BANDS_GROUPS_IDX in presto/single_file_presto.py):
+#   0-1 S1 VV,VH | 2-4 S2 B2,B3,B4 (RGB) | 5-7 S2 B5,B6,B7 (red edge) | 8 S2 B8 (NIR) | 9 S2 B8A | 10-11 S2 B11,B12 (SWIR)
+#   12-13 ERA5 temp,precip | 14-15 SRTM elev,slope | 16 NDVI
+#   Landsat band (our order)   ->  Sentinel-2 band  ->  Presto channel
+#   Blue                       ->  B2               ->  2
+#   Green                      ->  B3               ->  3
+#   Red                        ->  B4               ->  4
+#   NIR                        ->  B8               ->  8
+#   SWIR1                      ->  B11              ->  10
+#   SWIR2                      ->  B12              ->  11
+#   NDVI computed from NIR, Red ->  16
+# All other channels (S1, red edge, B8A, ERA5, SRTM) are zero and masked, which Presto supports by design
+# (it was pretrained with random channel masking). Checked against BANDS_GROUPS_IDX of the public Presto repo;
+# verify_presto.py confirms the embeddings reproduce the team's cached ones.
+OUR_TO_PRESTO = [2, 3, 4, 8, 10, 11]
 WINDOWS = [(1984, 1993), (1994, 2003), (2004, 2013), (2014, 2023)]
 
 
