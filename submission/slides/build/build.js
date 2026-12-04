@@ -76,13 +76,13 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
   txt(s, [{ text: "Group Scyther: ", options: { bold: true, color: C.accent4 } },
     { text: "Gift Jr Nakedi (lead), Peter Bonang, Katso John Obotsang, Unity Ndimande" }],
     { x: 0.6, y: 6.45, w: 12.1, h: 0.4, fontSize: 18, color: C.background1 });
-  s.addNotes("[Gift, about 25 s] Good morning. We are Group Scyther from the University of Botswana: I am Gift Jr Nakedi, with Peter Bonang, Katso John Obotsang and Unity Ndimande. Our question: can a model learn building age in Madrid and still work in Amsterdam with only a handful of labels? With random labels, as the organisers specify, we reach 0.692 macro F1 on average against 0.593 for the baseline.");
+  s.addNotes("[about 45 s] Good morning. We are Group Scyther from the University of Botswana: I am Gift Jr Nakedi, presenting for our team with Peter Bonang, Katso John Obotsang and Unity Ndimande. Our question: can a model learn building age in Madrid and still work in Amsterdam with only a handful of labels? With random labels, as the organisers specify, we reach 0.692 macro F1 on average against 0.593 for the baseline.");
 }
 
 // ---------- 2 problem ----------
 {
   const s = content("Cities that grow fastest often know their buildings least",
-    "[Gift, about 30 s] Why it matters: fast-growing cities like Gaborone often have no record of when their buildings went up, yet building age drives renovation planning, disaster risk and energy demand. The task: learn from 76,000 labelled squares in Madrid, then adapt to Amsterdam with only 5 to 200 labels per class, scored on macro F1, where chance is 0.25. Peter will take you through the method.");
+    "[about 50 s] Why it matters: fast-growing cities like Gaborone often have no record of when their buildings went up, yet building age drives renovation planning, disaster risk and energy demand. The task: learn from 76,000 labelled squares in Madrid, then adapt to Amsterdam with only 5 to 200 labels per class, scored on macro F1, where chance is 0.25.");
   const rows = [
     ["Urban planning", "Where is the old, renovation-ready stock?"],
     ["Disaster risk", "Older buildings fail differently in floods and quakes"],
@@ -108,7 +108,7 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
 // ---------- 4 approach ----------
 {
   const s = content("Approach: Madrid guesses, Amsterdam corrects",
-    "[Peter, about 55 s] Our method in six steps. One, features that travel: we rank each square against its own city every year, which cancels climate and brightness differences, and add embeddings from Presto, NASA Harvest's pretrained satellite model from the literature. Two, a LightGBM trained only on Madrid. Three, it makes a first guess for every Amsterdam square. Four, a small logistic regression, fitted only on the n Amsterdam labels, corrects that guess. Five, the model teaches itself from confident unlabelled squares. Six, a spatial step: neighbours tend to share an era, so we blend each square's scores with its 5 by 5 neighbourhood. On leakage: the only Amsterdam labels ever used are the n per class, and nothing is retrained on Amsterdam. We do use unlabelled Amsterdam imagery, as a real deployment would; without it we lose about 0.02. The Amsterdam step takes 1 to 10 seconds.");
+    "[about 90 s] Our method in six steps. One, features that travel: we rank each square against its own city every year, which cancels climate and brightness differences, and add embeddings from Presto, NASA Harvest's pretrained satellite model from the literature. Two, a LightGBM trained only on Madrid. Three, it makes a first guess for every Amsterdam square. Four, a small logistic regression, fitted only on the n Amsterdam labels, corrects that guess. Five, the model teaches itself from confident unlabelled squares. Six, a spatial step: neighbours tend to share an era, so we blend each square's scores with its 5 by 5 neighbourhood. On leakage: the only Amsterdam labels ever used are the n per class, and nothing is retrained on Amsterdam. We do use unlabelled Amsterdam imagery, as a real deployment would; without it we lose about 0.02. The Amsterdam step takes 1 to 10 seconds.");
   const steps = [
     ["City-proof features", "Percentile rank in each city, plus Presto embeddings", H.accent1],
     ["Madrid model", "LightGBM on 76k labelled squares", H.accent3],
@@ -139,7 +139,7 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
 // ---------- 5 validation ----------
 {
   const s = content("Honest validation: no peeking allowed",
-    "[Peter, about 35 s] We were strict about validation. Neighbouring squares are near-twins, so random splits leak: they inflate Madrid scores by about 0.035. We hold out whole one-kilometre blocks instead. For Amsterdam we tuned on one half of the city and reported on the other half exactly once. And every comparison is paired: both models see identical label draws. Katso has the results.");
+    "[about 60 s] We were strict about validation. Neighbouring squares are near-twins, so random splits leak: they inflate Madrid scores by about 0.035. We hold out whole one-kilometre blocks instead. For Amsterdam we tuned on one half of the city and reported on the other half exactly once. And every comparison is paired: both models see identical label draws.");
   const items = [
     ["+0.035", "inflation from random splits", "We hold out whole ~1 km blocks (spatial CV, 5 folds)", H.accent2],
     ["0.659", "Madrid macro F1, spatial CV", "with neighbour smoothing (0.642 without); RF baseline 0.593", H.accent1],
@@ -155,10 +155,36 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
   });
 }
 
+// ---------- 6 decisions ----------
+{
+  const s = content("What we tried: a kill rule decided what stayed",
+    "[about 70 s] Every component had to earn its place. The kill rule, fixed in advance on the dev half: keep a component only if its paired gain is at least plus 0.005 and it wins at least 8 of 10 trials. Presto embeddings passed, plus 0.006. Self-teaching passed clearly: in the final model, removing it costs 0.014 on average, between 0.011 and 0.020 at every budget. Neighbour smoothing, added in the Day 3 challenger round, passed by a wide margin: plus 0.021 on dev, 10 of 10 paired wins. The peak rule for 50 or more labels gained plus 0.0155. Our physics-based blip detector gained only plus 0.003, so it is not in the model, though it drives the physics story. The Day 3 challenger round tried the strongest outside ideas against the incumbent, on dev, paired, same kill rule, and all were killed. TabPFN, the tabular foundation model: alone it is 0.037 worse, and as an add-on only plus 0.003. Metric learning with SupCon and triplet losses, which the organisers suggested: the best was 0.012 worse and Madrid kNN on the embedding reached only 0.62. XGBoost: plus 0.0003 in Amsterdam and plus 0.0025 on Madrid. CatBoost: zero. ExtraTrees: minus 0.005. A three-model ensemble: plus 0.003. So the simple LightGBM stays. Without the transductive steps, using no unlabelled Amsterdam data, the score drops about 0.02; the 0.017 figure was measured before smoothing was added. Earlier failures: predicting a year then binning, ordinal models, per-class bias tuning and prior correction. We also credit a teammate's parallel tuning experiments: an independent replication with a tuned baseline route, LightGBM grid search plus nearest-prototype transfer, reached about 0.60 in Amsterdam at 25 labels and 0.615 at 200. A better Madrid model alone does not help Amsterdam; the transfer method is the bottleneck.");
+  const hd = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.accent3 }, fontSize: 14 } });
+  const verdict = (t, col) => ({ text: t, options: { bold: true, color: col, fontSize: 14 } });
+  const c = (t) => ({ text: t, options: { fontSize: 14, color: C.text1 } });
+  const rows = [
+    [hd("Decision"), hd("Evidence (dev half, paired, average over n)"), hd("Verdict")],
+    [c("Neighbour smoothing (5x5, 50/50)"), c("+0.021 (CI [+0.020, +0.022]), 10/10 wins"), verdict("Kept (Day 3)", C.accent5)],
+    [c("Self-teaching on confident squares"), c("Removing it: -0.014 avg (-0.011 to -0.020 per n)"), verdict("Kept", C.accent5)],
+    [c("Presto embeddings (C)"), c("+0.006 over rank features, 8/10 wins"), verdict("Kept", C.accent5)],
+    [c("Peak rule (n of 50 or more)"), c("+0.0155 avg over n=50/100/200, 10/10 wins"), verdict("Kept", C.accent5)],
+    [c("Blip / change-point features (B)"), c("+0.003 < 0.005 threshold"), verdict("Dropped: kill rule", C.accent2)],
+    [{ text: "Challengers: TabPFN, SupCon/triplet metric learning, XGBoost, CatBoost, ExtraTrees, 3-model ensemble", options: { fontSize: 14, color: C.text1 } },
+     c("TabPFN alone -0.037 (add-on +0.003); metric learning best -0.012 (Madrid kNN 0.62); XGBoost +0.0003; CatBoost 0.000; ExtraTrees -0.005; ensemble +0.003"), verdict("All killed", C.accent2)],
+    [c("Without the transductive steps"), c("About -0.02 (older -0.017 measured before smoothing)"), verdict("Kept; fallback ready", C.accent5)],
+    [c("Year-then-bin, ordinal, bias, EM prior"), c("0.49 avg / -0.15 / -0.0002 / -0.001"), verdict("Failed", C.accent2)],
+    [c("Tuned baseline route (independent replication, teammate)"), c("LightGBM grid search + nearest-prototype transfer: Amsterdam ~0.60 at n=25, 0.615 at n=200. A better Madrid model alone doesn't help; transfer is the bottleneck"), verdict("Not adopted", C.accent2)],
+  ];
+  s.addTable(rows, { x: 0.6, y: 1.5, w: 12.1, colW: [4.4, 5.3, 2.4], rowH: [0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 1.1, 0.4, 0.4, 0.85], fontFace: "Calibri",
+    border: { type: "solid", pt: 0.5, color: "D5DBDF" }, valign: "middle", margin: [0, 0.12, 0, 0.12] });
+  txt(s, "Kill rule: keep a component only if its paired gain is at least +0.005 with at least 8/10 wins.",
+    { x: 0.6, y: 6.85, w: 12.1, h: 0.4, fontSize: 16, bold: true, color: C.accent2 });
+}
+
 // ---------- 7 results table ----------
 {
   const s = content("Results: ahead of baseline at every label budget",
-    "[Katso, about 35 s] The held-out results, ten trials each. Madrid: 0.659 with neighbour smoothing, as in Amsterdam, against 0.593 for the baseline; 0.642 without smoothing. Amsterdam: ahead of the baseline at every label budget, from plus 0.043 at five labels to plus 0.146 at two hundred, plus 0.099 on average. The third row is optional: it only applies if we are allowed to choose which squares to label.");
+    "[about 60 s] The held-out results, ten trials each. Madrid: 0.659 with neighbour smoothing, as in Amsterdam, against 0.593 for the baseline; 0.642 without smoothing. Amsterdam: ahead of the baseline at every label budget, from plus 0.043 at five labels to plus 0.146 at two hundred, plus 0.099 on average. The third row is optional: it only applies if we are allowed to choose which squares to label.");
   const hd = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.accent3 }, fontSize: 14, align: "center" } });
   const hdL = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.accent3 }, fontSize: 14, align: "left" } });
   const m = (v, sd, bold, col) => ({ text: [
@@ -188,7 +214,7 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
 // ---------- 8 F1 vs samples ----------
 {
   const s = content("More labels help us; the baseline flattens",
-    "[Katso, about 35 s] The same numbers as a plot. The axis starts at chance, 0.25, so the gaps are drawn to scale. The baseline flattens because its transfer never uses the Madrid model; ours keeps rising. At five labels the error bars overlap, so we checked with a paired test on identical draws: our model before smoothing already wins 9 of 10 draws with a confidence interval above zero, and smoothing adds another 0.014, again 9 of 10. Unity will show where it still fails.");
+    "[about 60 s] The same numbers as a plot. The axis starts at chance, 0.25, so the gaps are drawn to scale. The baseline flattens because its transfer never uses the Madrid model; ours keeps rising. At five labels the error bars overlap, so we checked with a paired test on identical draws: our model before smoothing already wins 9 of 10 draws with a confidence interval above zero, and smoothing adds another 0.014, again 9 of 10.");
   s.addImage({ path: A + "f1_vs_log2n_final.png", x: 0.6, y: 1.5, w: 7.7, h: 4.93, objectName: "f1-plot", altText: "Macro F1 versus log2 labelled samples per class: organiser baseline, final model with random support, final model with representative selection" });
   const facts = [
     ["+0.073", "at 25 labels per class, the hardest regime"],
@@ -207,7 +233,7 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
 // ---------- 10 error analysis ----------
 {
   const s = content("Error analysis: mistakes land in the neighbouring era",
-    "[Unity, about 35 s] Where does it fail? Mostly one era off: 82 percent of Madrid's errors are within ten years of a class boundary, where the label itself is ambiguous. In Amsterdam the hardest class is 1945 to 1984, often read as pre-war. When we checked the worst errors on Street View, 11 of 15 were not homes at all but warehouses, schools and tank farms, so the next step is a land-use mask. Back to Gift.");
+    "[about 60 s] Where does it fail? Mostly one era off: 82 percent of Madrid's errors are within ten years of a class boundary, where the label itself is ambiguous. In Amsterdam the hardest class is 1945 to 1984, often read as pre-war. When we checked the worst errors on Street View, 11 of 15 were not homes at all but warehouses, schools and tank farms, so the next step is a land-use mask.");
   s.addImage({ path: A + "a_confusion.png", x: 0.6, y: 1.55, w: 7.3, h: 3.97, objectName: "confusion", altText: "Row-normalised confusion matrices for Madrid and Amsterdam" });
   txt(s, "Row-normalised, final model. Madrid: spatial-block CV, out-of-fold (5 folds x 2 repeats). Amsterdam: held-out half, n=25, 10 draws pooled.", { x: 0.6, y: 5.65, w: 7.3, h: 0.5, fontSize: 12, color: C.text2 });
   const pts = [
@@ -226,11 +252,33 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
   txt(s, "Madrid errors: 82% are within 10 years of a boundary, where 75% of squares sit; the label itself is ambiguous there.", { x: 0.6, y: 6.2, w: 7.3, h: 0.6, fontSize: 14, color: C.text2 });
 }
 
+// ---------- 11 street view ----------
+{
+  const s = content("Street View audit: most worst errors are not homes",
+    "[about 50 s] To see why the most confident mistakes happen, we looked at 15 squares where the model was over 99 percent sure and wrong, using Google satellite and Street View. This is an informal audit, one analyst, no measurements. The result: eleven of fifteen are non-residential, tank farms, warehouses, schools, offices and depots, whose satellite signal means something else. That points to a simple fix, a land-use mask. On the left, a genuine model error: plain 1950s gallery flats the model called pre-war. On the right, a label error: Prinsengracht canal houses, centuries old, recorded as 1949, and the model was right. Imagery is from Google.");
+  const imgs = [
+    ["id15_postwar_gallery_flats_sv_pred1_true2.jpg", "Model wrong: 1950s gallery flats (true 1945-84), predicted pre-1945", 0.6],
+    ["id38_prinsengracht_canal_houses_sv_pred1_true2.jpg", "Label wrong: Prinsengracht canal houses recorded as 1949, model said pre-1945", 6.75],
+  ];
+  imgs.forEach((im, i) => {
+    s.addImage({ path: A + im[0], x: im[2], y: 1.5, w: 5.95, h: 2.59, objectName: "sv" + i, altText: im[1] });
+    txt(s, im[1], { x: im[2], y: 4.15, w: 5.95, h: 0.6, fontSize: 14, bold: true });
+    txt(s, "Imagery: Google", { x: im[2], y: 4.75, w: 5.95, h: 0.25, fontSize: 11, color: C.text2 });
+  });
+  const st = [["11 / 15", "worst errors are non-residential: tank farms, warehouses, schools, offices"], ["1 / 15", "is a label error; 1 more is a mixed-age block"], ["Fix", "mask industrial land use before predicting age"]];
+  st.forEach((x, i) => {
+    const cx = 0.6 + i * 4.1;
+    card(s, cx, 5.25, 3.9, 1.5, "aud" + i);
+    txt(s, x[0], { x: cx + 0.25, y: 5.35, w: 3.4, h: 0.55, fontSize: 28, bold: true, color: i === 2 ? C.accent5 : C.accent2, fontFace: "Cambria" });
+    txt(s, x[1], { x: cx + 0.25, y: 5.95, w: 3.45, h: 0.75, fontSize: 14 });
+  });
+}
+
 // ---------- 14 thanks ----------
 {
   const s = pres.addSlide({ masterName: "DARK" });
   s.addText("Thank you", { placeholder: "title" });
-  s.addNotes("[Gift, about 20 s] To sum up: city-relative features and a pretrained model let Madrid knowledge travel, a small Amsterdam correction does the rest, and every number was checked with spatial blocks, a held-out half and paired tests: plus 0.099 macro F1 over the baseline. Thank you to Hack4Dev, DARA, UB and our mentors. We are happy to take questions; the slides after this one are backup.");
+  s.addNotes("[about 30 s] To sum up: city-relative features and a pretrained model let Madrid knowledge travel, a small Amsterdam correction does the rest, and every number was checked with spatial blocks, a held-out half and paired tests: plus 0.099 macro F1 over the baseline. Thank you to Hack4Dev, DARA, UB and our mentors. We are happy to take questions; the slides after this one are backup.");
   const st = [["+0.099", "average macro F1 over baseline (0.692 vs 0.593), random labels"], ["+0.073", "at 25 labels per class"], ["0.707", "average F1 if we choose which squares to label (optional)"]];
   st.forEach((x, i) => {
     const cx = 0.6 + i * 4.1;
@@ -247,9 +295,9 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
 {
   const s = pres.addSlide({ masterName: "DARK" });
   s.addText("Backup slides", { placeholder: "title" });
-  txt(s, "For questions: data, validation choices, what we tried, optional label selection, Street View audit, physics, limitations and next steps",
+  txt(s, "For questions: data, validation choices, optional label selection, physics, limitations and next steps",
     { x: 0.6, y: 1.9, w: 12.1, h: 1.0, fontSize: 20, color: C.accent4 });
-  s.addNotes("Backup slides, not presented in the five-minute talk. Use them to answer questions.");
+  s.addNotes("Backup slides, not presented in the talk. Use them to answer questions.");
 }
 
 // ---------- 3 data ----------
@@ -308,32 +356,6 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
   });
 }
 
-// ---------- 6 decisions ----------
-{
-  const s = content("What we tried: a kill rule decided what stayed",
-    "Every component had to earn its place. The kill rule, fixed in advance on the dev half: keep a component only if its paired gain is at least plus 0.005 and it wins at least 8 of 10 trials. Presto embeddings passed, plus 0.006. Self-teaching passed clearly: in the final model, removing it costs 0.014 on average, between 0.011 and 0.020 at every budget. Neighbour smoothing, added in the Day 3 challenger round, passed by a wide margin: plus 0.021 on dev, 10 of 10 paired wins. The peak rule for 50 or more labels gained plus 0.0155. Our physics-based blip detector gained only plus 0.003, so it is not in the model, though it drives the physics story. The Day 3 challenger round tried the strongest outside ideas against the incumbent, on dev, paired, same kill rule, and all were killed. TabPFN, the tabular foundation model: alone it is 0.037 worse, and as an add-on only plus 0.003. Metric learning with SupCon and triplet losses, which the organisers suggested: the best was 0.012 worse and Madrid kNN on the embedding reached only 0.62. XGBoost: plus 0.0003 in Amsterdam and plus 0.0025 on Madrid. CatBoost: zero. ExtraTrees: minus 0.005. A three-model ensemble: plus 0.003. So the simple LightGBM stays. Without the transductive steps, using no unlabelled Amsterdam data, the score drops about 0.02; the 0.017 figure was measured before smoothing was added. Earlier failures: predicting a year then binning, ordinal models, per-class bias tuning and prior correction. We also credit a teammate's parallel tuning experiments: an independent replication with a tuned baseline route, LightGBM grid search plus nearest-prototype transfer, reached about 0.60 in Amsterdam at 25 labels and 0.615 at 200. A better Madrid model alone does not help Amsterdam; the transfer method is the bottleneck.");
-  const hd = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.accent3 }, fontSize: 14 } });
-  const verdict = (t, col) => ({ text: t, options: { bold: true, color: col, fontSize: 14 } });
-  const c = (t) => ({ text: t, options: { fontSize: 14, color: C.text1 } });
-  const rows = [
-    [hd("Decision"), hd("Evidence (dev half, paired, average over n)"), hd("Verdict")],
-    [c("Neighbour smoothing (5x5, 50/50)"), c("+0.021 (CI [+0.020, +0.022]), 10/10 wins"), verdict("Kept (Day 3)", C.accent5)],
-    [c("Self-teaching on confident squares"), c("Removing it: -0.014 avg (-0.011 to -0.020 per n)"), verdict("Kept", C.accent5)],
-    [c("Presto embeddings (C)"), c("+0.006 over rank features, 8/10 wins"), verdict("Kept", C.accent5)],
-    [c("Peak rule (n of 50 or more)"), c("+0.0155 avg over n=50/100/200, 10/10 wins"), verdict("Kept", C.accent5)],
-    [c("Blip / change-point features (B)"), c("+0.003 < 0.005 threshold"), verdict("Dropped: kill rule", C.accent2)],
-    [{ text: "Challengers: TabPFN, SupCon/triplet metric learning, XGBoost, CatBoost, ExtraTrees, 3-model ensemble", options: { fontSize: 14, color: C.text1 } },
-     c("TabPFN alone -0.037 (add-on +0.003); metric learning best -0.012 (Madrid kNN 0.62); XGBoost +0.0003; CatBoost 0.000; ExtraTrees -0.005; ensemble +0.003"), verdict("All killed", C.accent2)],
-    [c("Without the transductive steps"), c("About -0.02 (older -0.017 measured before smoothing)"), verdict("Kept; fallback ready", C.accent5)],
-    [c("Year-then-bin, ordinal, bias, EM prior"), c("0.49 avg / -0.15 / -0.0002 / -0.001"), verdict("Failed", C.accent2)],
-    [c("Tuned baseline route (independent replication, teammate)"), c("LightGBM grid search + nearest-prototype transfer: Amsterdam ~0.60 at n=25, 0.615 at n=200. A better Madrid model alone doesn't help; transfer is the bottleneck"), verdict("Not adopted", C.accent2)],
-  ];
-  s.addTable(rows, { x: 0.6, y: 1.5, w: 12.1, colW: [4.4, 5.3, 2.4], rowH: [0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 1.1, 0.4, 0.4, 0.85], fontFace: "Calibri",
-    border: { type: "solid", pt: 0.5, color: "D5DBDF" }, valign: "middle", margin: [0, 0.12, 0, 0.12] });
-  txt(s, "Kill rule: keep a component only if its paired gain is at least +0.005 with at least 8/10 wins.",
-    { x: 0.6, y: 6.85, w: 12.1, h: 0.4, fontSize: 16, bold: true, color: C.accent2 });
-}
-
 // ---------- 9 smart label selection ----------
 {
   const s = content("Optional: choosing which squares to label",
@@ -359,28 +381,6 @@ const ABSTRACT = "Many fast-growing cities, Gaborone among them, lack reliable r
     card(s, 8.5, y, 4.2, 1.5, "sel" + i);
     txt(s, f[0], { x: 8.75, y: y + 0.15, w: 3.8, h: 0.7, fontSize: 30, bold: true, color: C.accent1, fontFace: "Cambria" });
     txt(s, f[1], { x: 8.75, y: y + 0.85, w: 3.7, h: 0.6, fontSize: 14, color: C.text2 });
-  });
-}
-
-// ---------- 11 street view ----------
-{
-  const s = content("Street View audit: most worst errors are not homes",
-    "To see why the most confident mistakes happen, we looked at 15 squares where the model was over 99 percent sure and wrong, using Google satellite and Street View. This is an informal audit, one analyst, no measurements. The result: eleven of fifteen are non-residential, tank farms, warehouses, schools, offices and depots, whose satellite signal means something else. That points to a simple fix, a land-use mask. On the left, a genuine model error: plain 1950s gallery flats the model called pre-war. On the right, a label error: Prinsengracht canal houses, centuries old, recorded as 1949, and the model was right. Imagery is from Google.");
-  const imgs = [
-    ["id15_postwar_gallery_flats_sv_pred1_true2.jpg", "Model wrong: 1950s gallery flats (true 1945-84), predicted pre-1945", 0.6],
-    ["id38_prinsengracht_canal_houses_sv_pred1_true2.jpg", "Label wrong: Prinsengracht canal houses recorded as 1949, model said pre-1945", 6.75],
-  ];
-  imgs.forEach((im, i) => {
-    s.addImage({ path: A + im[0], x: im[2], y: 1.5, w: 5.95, h: 2.59, objectName: "sv" + i, altText: im[1] });
-    txt(s, im[1], { x: im[2], y: 4.15, w: 5.95, h: 0.6, fontSize: 14, bold: true });
-    txt(s, "Imagery: Google", { x: im[2], y: 4.75, w: 5.95, h: 0.25, fontSize: 11, color: C.text2 });
-  });
-  const st = [["11 / 15", "worst errors are non-residential: tank farms, warehouses, schools, offices"], ["1 / 15", "is a label error; 1 more is a mixed-age block"], ["Fix", "mask industrial land use before predicting age"]];
-  st.forEach((x, i) => {
-    const cx = 0.6 + i * 4.1;
-    card(s, cx, 5.25, 3.9, 1.5, "aud" + i);
-    txt(s, x[0], { x: cx + 0.25, y: 5.35, w: 3.4, h: 0.55, fontSize: 28, bold: true, color: i === 2 ? C.accent5 : C.accent2, fontFace: "Cambria" });
-    txt(s, x[1], { x: cx + 0.25, y: 5.95, w: 3.45, h: 0.75, fontSize: 14 });
   });
 }
 
