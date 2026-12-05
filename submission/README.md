@@ -1,4 +1,4 @@
-# Building age from 40 years of Landsat: Madrid → Amsterdam transfer (Hack4Dev 2026, team "Madrid")
+# Building age from 40 years of Landsat: Madrid → Amsterdam transfer (Hack4Dev 2026, Group Scyther)
 
 This folder is the complete, runnable submission. It contains:
 

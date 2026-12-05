@@ -1,4 +1,20 @@
-# Hack4Dev 2026: Building Age Classification
+# Hack4Dev 2026: Building Age Classification (Group Scyther, University of Botswana)
+
+> ## For judges: start here
+> Everything needed for grading is in [`submission/`](submission/). Final results: Madrid 0.659, Amsterdam average **0.692** (baseline 0.593), peak 0.755 (n = 200), low-data 0.671 (n = 25).
+>
+> | Deliverable | File |
+> |---|---|
+> | 1. Trained Stage 1 (Madrid) model | `submission/models/madrid_lgbm.joblib` (+ `city_scalers.npz`, `stage1_info.json`) |
+> | 2. Training code, n as a parameter, fixed seed | `submission/stage2_amsterdam.py --n 25 --seed 42`; everything: `submission/run_all.py`; how to run: [`submission/README.md`](submission/README.md) |
+> | 3. PowerPoint (abstract on slide 1) | `submission/slides/GroupScyther_BuildingAge_Presentation.pptx` (PDF copy alongside) |
+> | 4. Written justification (≤ 300 words) | `submission/JUSTIFICATION.md` (.docx and .pdf alongside); abstract: `submission/ABSTRACT.md` |
+> | Technical appendix (detail behind every slide, Q&A) | `submission/slides/GroupScyther_Technical_Appendix.pdf` |
+> | Raw results (one JSON per experiment) | `results/` (final: `FINAL2_random_test.json`, baseline: `R_test_baseline.json`, Madrid: `MADRID_cv_smoothed.json`) |
+>
+> Not included: the organisers' data (`madrid_train.parquet`, `amsterdam_data.parquet`; set `H4D_DATA`) and the Presto model (one `git clone https://github.com/nasaharvest/presto`). The rest of this repository is our development history (tracks A/B/C, experiments, audits), kept for transparency.
+
+## Development history
 
 Team repo for the Hack4Dev Data Science Hackathon (University of Botswana, 1–4 Dec 2026).
 
